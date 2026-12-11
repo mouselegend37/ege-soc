@@ -3,1356 +3,302 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Личный кабинет для подготовки к ЕГЭ по обществознанию: 75 конспектов по кодификатору ФИПИ-2027 и полные варианты Котовой и Лисковой." />
   <title>ЕГЭ · Обществознание — личный кабинет</title>
-  <style>
-    :root {
-      --bg-top: #dcecff;
-      --bg-mid: #f4f1ff;
-      --bg-bot: #fde8f3;
-      --card: rgba(255, 255, 255, 0.94);
-      --card-solid: #ffffff;
-      --ink: #1f2742;
-      --muted: #66708a;
-      --line: #e4e9f7;
-      --blue: #5f9bff;
-      --blue-soft: #e6f1ff;
-      --pink: #ea7ca8;
-      --pink-soft: #fde8f1;
-      --lav: #8d7cf6;
-      --lav-soft: #efeaff;
-      --ok: #34a866;
-      --ok-soft: #e6f7ed;
-      --bad: #dc536d;
-      --bad-soft: #fdecef;
-      --shadow: 0 14px 34px rgba(67, 88, 148, 0.11);
-      --r-lg: 24px;
-      --r-md: 18px;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: rgba(95, 155, 255, 0.22);
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 12% 8%, #cde6ff 0%, transparent 38%),
-        radial-gradient(circle at 88% 12%, #e5dcff 0%, transparent 40%),
-        radial-gradient(circle at 82% 88%, #ffdced 0%, transparent 42%),
-        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
-    }
-
-    h1, h2, h3 { margin: 0; letter-spacing: -0.02em; }
-    button, input, textarea, select { font: inherit; color: inherit; }
-
-    button,
-    select,
-    label.plan-item {
-      touch-action: manipulation;
-    }
-
-    button {
-      -webkit-appearance: none;
-      appearance: none;
-      cursor: pointer;
-    }
-
-    .app {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 20px 16px 56px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .greeting h1 { font-size: clamp(24px, 3.6vw, 32px); font-weight: 800; }
-    .greeting p { margin: 4px 0 0; color: var(--muted); font-weight: 600; font-size: 14px; }
-
-    .avatar-btn {
-      width: 48px; height: 48px; border-radius: 50%;
-      border: 1px solid var(--line); background: var(--card-solid);
-      box-shadow: var(--shadow); font-size: 20px;
-    }
-
-    .hero {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 16px;
-      align-items: center;
-      background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(235,244,255,0.92));
-      border: 1px solid #fff;
-      border-radius: var(--r-lg);
-      padding: 18px 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
-    }
-    .mascot { display: flex; align-items: center; gap: 14px; }
-    .mascot-badge {
-      width: 76px; height: 76px; border-radius: 24px; flex: 0 0 auto;
-      background: linear-gradient(145deg, #eef6ff, #f6ebff);
-      border: 2px solid #fff;
-      display: grid; place-items: center;
-    }
-    .countdown { text-align: right; }
-
-    .pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 12px; border-radius: 999px;
-      font-size: 12px; font-weight: 800;
-    }
-    .pill-blue { background: var(--blue-soft); color: #2b67c9; }
-    .pill-pink { background: var(--pink-soft); color: #b93d71; }
-    .pill-lav  { background: var(--lav-soft);  color: #5b48c8; }
-    .pill-ok   { background: var(--ok-soft);   color: #217a47; }
-    .pill-bad  { background: var(--bad-soft);  color: #b42d49; }
-
-    .days-big {
-      font-size: clamp(28px, 4.4vw, 40px);
-      font-weight: 800; line-height: 1.1; margin: 6px 0 2px;
-    }
-
-    .section-head {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; margin: 18px 0 10px;
-    }
-    .section-head h2 { font-size: 19px; font-weight: 800; }
-
-    .two-cards {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid #fff;
-      border-radius: var(--r-lg);
-      padding: 18px;
-      box-shadow: var(--shadow);
-    }
-    .card-blue { background: linear-gradient(145deg, #eff6ff, #ffffff 68%); }
-    .card-pink { background: linear-gradient(145deg, #fff0f7, #ffffff 68%); }
-    .card h3 { font-size: 18px; margin: 10px 0 6px; }
-    .muted { color: var(--muted); font-size: 14px; }
-
-    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .chip {
-      border: 1px solid var(--line);
-      background: #fff;
-      min-height: 44px;
-      padding: 9px 15px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 14px;
-      transition: background-color .15s ease, color .15s ease;
-    }
-    .chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
-
-    .plan-box {
-      display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center;
-    }
-    .plan-item {
-      display: flex; align-items: center; gap: 12px;
-      min-height: 44px;
-      padding: 8px 0; font-weight: 700;
-    }
-    .plan-item input { width: 22px; height: 22px; accent-color: var(--blue); flex: 0 0 auto; }
-    .plan-item.done span { text-decoration: line-through; color: var(--muted); }
-    .sticker {
-      padding: 14px 16px; border-radius: 22px;
-      background: linear-gradient(145deg, #e5efff, #f6eaff);
-      color: #4661a8; font-weight: 800; text-align: center;
-      transform: rotate(-4deg); border: 1px solid #fff;
-    }
-
-    .tip-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
-
-    .btn {
-      border: none; border-radius: 999px;
-      min-height: 44px;
-      padding: 10px 18px; font-weight: 800; font-size: 14px;
-      transition: opacity .15s ease;
-    }
-    .btn:active, .chip:active, .nav-tile:active, .topic-btn:active { opacity: 0.78; }
-    .btn-primary { background: linear-gradient(135deg, #5f9bff, #7b8cff); color: #fff; }
-    .btn-pink { background: linear-gradient(135deg, #f07aa7, #de6699); color: #fff; }
-    .btn-soft { background: var(--blue-soft); color: #2b67c9; }
-    .btn-ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
-
-    .quick-nav {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-    }
-    .nav-tile {
-      background: var(--card); border: 1px solid #fff;
-      border-radius: var(--r-md);
-      min-height: 48px;
-      padding: 12px 8px;
-      box-shadow: var(--shadow);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-      font-weight: 800; font-size: 14px; color: var(--muted);
-    }
-    .nav-tile.active {
-      color: var(--ink);
-      background: linear-gradient(180deg, #ffffff, #eaf2ff);
-      outline: 2px solid #9ec2ff;
-    }
-
-    .view { display: none; margin-top: 18px; }
-    .view.active { display: block; }
-
-    .trainer-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px;
-    }
-    .mode-switch { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
-    .select-pill {
-      min-height: 44px;
-      padding: 8px 14px; border-radius: 999px;
-      border: 1px solid var(--line); background: #fff; font-weight: 700; font-size: 14px;
-    }
-    .trainer-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 0.9fr;
-      gap: 16px;
-      align-items: start;
-    }
-    .q-text { font-size: 16px; font-weight: 700; line-height: 1.48; margin: 10px 0 12px; }
-    .statements { display: grid; gap: 8px; margin-bottom: 14px; }
-    .stmt {
-      background: #f6f8ff; border: 1px solid var(--line);
-      border-radius: 14px; padding: 10px 12px; font-size: 15px; font-weight: 600;
-    }
-    .answer-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .digit-input {
-      width: 190px; min-height: 46px; padding: 10px 14px; border-radius: 14px;
-      border: 2px solid #cfe0ff; background: #fff;
-      font-size: 18px; font-weight: 800; letter-spacing: 0.08em;
-    }
-    .digit-input:focus { outline: none; border-color: var(--blue); }
-
-    .result-panel {
-      border-radius: 20px; padding: 16px;
-      background: #f7f9ff; border: 1px solid var(--line);
-    }
-    .result-panel.ok { background: var(--ok-soft); border-color: #bfe8cf; }
-    .result-panel.bad { background: var(--bad-soft); border-color: #f4c2cd; }
-    .ans-badge {
-      display: inline-block; margin: 6px 0 10px;
-      padding: 6px 14px; border-radius: 12px; background: #fff;
-      font-weight: 800; font-size: 18px; letter-spacing: 0.06em;
-    }
-
-    .progress-bar {
-      height: 10px; border-radius: 999px; background: #e8eefc; overflow: hidden;
-      margin: 10px 0 4px;
-    }
-    .progress-fill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, #5f9bff, #ea7ca8);
-      transition: width .25s ease;
-    }
-
-    .stats-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px;
-    }
-    .stat-card {
-      background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px;
-    }
-    .stat-val { font-size: 24px; font-weight: 800; }
-
-    .list { display: grid; gap: 10px; }
-    .row-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
-    }
-
-    .notes-grid { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
-    .topic-btn {
-      width: 100%; min-height: 46px; text-align: left; padding: 11px 13px; border-radius: 14px;
-      border: 1px solid var(--line); background: #fff; font-weight: 700;
-    }
-    .topic-btn.active { background: var(--pink-soft); border-color: #f5b9d3; color: #9c2b5d; }
-    textarea.my-note {
-      width: 100%; min-height: 110px; border-radius: 16px; padding: 12px;
-      border: 1px solid var(--line); resize: vertical; margin-top: 8px; font-size: 16px;
-    }
-
-    .toast {
-      display: inline-flex; align-items: center; gap: 8px;
-      margin-top: 12px; padding: 7px 14px; border-radius: 999px;
-      background: #fff; border: 1px solid var(--line); font-size: 13px; font-weight: 800;
-    }
-
-    .preview-banner {
-      display: none;
-      background: #fff8e6;
-      border: 1px solid #f6d379;
-      color: #6f4e07;
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .settings-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
-
-    @media (max-width: 780px) {
-      .hero, .two-cards, .trainer-grid, .notes-grid { grid-template-columns: 1fr; }
-      .countdown { text-align: left; }
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
-      .quick-nav { grid-template-columns: repeat(3, 1fr); }
-    }
-  </style>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235a8dee'/%3E%3Cpath d='M18 44V26l8-8 12 6 8-6v26' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body>
-  <div class="app">
-    <div class="preview-banner" id="previewBanner">
-      Если файл открыт во встроенном предпросмотре (Файлы / Telegram / почта), скрипты там часто заблокированы. Откройте его в Safari или Chrome.
-    </div>
+  <a class="skip" href="#main">К содержимому</a>
 
-    <header class="topbar">
-      <div class="greeting">
-        <h1>Привет!</h1>
-        <p>Готовься к ЕГЭ по обществознанию спокойно и в своём темпе</p>
-      </div>
-      <button type="button" class="avatar-btn" id="openSettingsTop" title="Настройки">⚙</button>
-    </header>
-
-    <section class="hero">
-      <div class="mascot">
-        <div class="mascot-badge" aria-hidden="true">
-          <svg width="52" height="52" viewBox="0 0 64 64" fill="none">
-            <path d="M14 26L18 12L28 20H36L46 12L50 26C53 31 52 43 44 48C38 51 26 51 20 48C12 43 11 31 14 26Z" fill="#FFFFFF" stroke="#5368A6" stroke-width="2.6" stroke-linejoin="round"/>
-            <path d="M22 33C23.5 31 26.5 31 28 33" stroke="#5368A6" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M36 33C37.5 31 40.5 31 42 33" stroke="#5368A6" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M29 38C30.5 40 33.5 40 35 38" stroke="#EA7CA8" stroke-width="2.6" stroke-linecap="round"/>
-            <rect x="16" y="47" width="32" height="8" rx="4" fill="#DCEBFF" stroke="#5368A6" stroke-width="2.2"/>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#" data-view="practice" aria-label="На главную">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+            <path d="M14 26L18 12L28 20H36L46 12L50 26C53 31 52 43 44 48C38 51 26 51 20 48C12 43 11 31 14 26Z" fill="#fff" stroke="#3d66c9" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M22 33C23.5 31 26.5 31 28 33M36 33C37.5 31 40.5 31 42 33" stroke="#3d66c9" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M29 38C30.5 40 33.5 40 35 38" stroke="#e878a4" stroke-width="2.6" stroke-linecap="round"/>
           </svg>
-        </div>
-        <div>
-          <span class="pill pill-blue">Котова · Лискова</span>
-          <h3 style="margin-top:8px;">Вариант или тематический блок</h3>
-          <div class="muted">Каждая попытка сохраняется автоматически</div>
-        </div>
-      </div>
-      <div class="countdown">
-        <span class="pill pill-lav">до ЕГЭ осталось</span>
-        <div class="days-big" id="daysLeft">—</div>
-        <div class="muted">Верь в себя — регулярность решает</div>
-      </div>
-    </section>
+        </span>
+        <span class="brand-text"><strong>ЕГЭ · Общество</strong><small>личный кабинет</small></span>
+      </a>
 
-    <div class="section-head">
-      <h2>Выберите, что изучать</h2>
+      <nav class="tabs" aria-label="Разделы кабинета">
+        <button type="button" class="tab active" data-view="practice">Задания</button>
+        <button type="button" class="tab" data-view="notes">Конспекты</button>
+        <button type="button" class="tab" data-view="stats">Статистика</button>
+        <button type="button" class="tab" data-view="favorites">Избранное</button>
+        <button type="button" class="tab" data-view="settings">Настройки</button>
+      </nav>
+
+      <div class="top-right">
+        <span class="mini-pill" id="examMini">—</span>
+        <button type="button" class="icon-btn" data-view="settings" title="Настройки" aria-label="Настройки">⚙</button>
+      </div>
     </div>
-    <section class="two-cards">
-      <div class="card card-blue">
-        <span class="pill pill-blue">Банк заданий</span>
-        <h3>Сборники ЕГЭ</h3>
-        <div class="muted">Тренировка с цифровым ответом, проверкой и пояснением</div>
-        <div class="chip-row">
-          <button type="button" class="chip active" id="startVariantQuick">Котова / Лискова · Вариант</button>
-          <button type="button" class="chip" id="startBlockQuick">По блоку кодификатора</button>
-        </div>
-      </div>
-      <div class="card card-pink">
-        <span class="pill pill-pink">Конспекты</span>
-        <h3>Кодификатор ЕГЭ</h3>
-        <div class="muted">Краткая теория по разделам и ваши личные тезисы</div>
-        <div class="chip-row">
-          <button type="button" class="btn btn-pink" id="openNotesQuick">Выбрать раздел →</button>
-        </div>
-      </div>
-    </section>
+  </header>
 
-    <div class="section-head">
-      <h2>Твой план на сегодня</h2>
-      <span class="pill pill-blue" id="planCounter">0 / 3</span>
-    </div>
-    <section class="card plan-box">
-      <div id="planList"></div>
-      <div class="sticker">Отличный<br />темп!</div>
-    </section>
+  <main id="main" class="app">
 
-    <div class="section-head">
-      <h2>Полезное рядом</h2>
-    </div>
-    <section class="card tip-bar">
-      <div>
-        <span class="pill pill-lav">Совет дня</span>
-        <p id="dailyTip" style="margin:8px 0 0; font-weight:700;"></p>
-      </div>
-      <button type="button" class="btn btn-pink" id="nextTipBtn">Ещё совет</button>
-    </section>
-
-    <div class="section-head">
-      <h2>Быстрый доступ</h2>
-    </div>
-    <nav class="quick-nav" aria-label="Разделы кабинета">
-      <button type="button" class="nav-tile active" data-view="practice">Задания</button>
-      <button type="button" class="nav-tile" data-view="notes">Конспекты</button>
-      <button type="button" class="nav-tile" data-view="stats">Статистика</button>
-      <button type="button" class="nav-tile" data-view="favorites">Избранное</button>
-      <button type="button" class="nav-tile" data-view="settings">Настройки</button>
-    </nav>
-
+    <!-- ЗАДАНИЯ -->
     <section class="view active" id="view-practice">
-      <div class="card">
-        <div class="mode-switch">
-          <button type="button" class="chip active" id="modeVariantBtn">Режим: Вариант</button>
-          <button type="button" class="chip" id="modeBlockBtn">Режим: Блок заданий</button>
-          <select class="select-pill" id="variantSelect" aria-label="Выбор варианта"></select>
-          <select class="select-pill" id="blockSelect" aria-label="Выбор блока"></select>
-        </div>
-
-        <div class="trainer-head">
-          <div>
-            <h3 id="sessionTitle">Вариант 1 · № 1</h3>
-            <div class="muted" id="sessionSub">Котова · Лискова · прогресс сохраняется</div>
+      <section class="hero">
+        <div class="hero-left">
+          <div class="mascot" aria-hidden="true">
+            <svg width="54" height="54" viewBox="0 0 64 64" fill="none">
+              <path d="M14 26L18 12L28 20H36L46 12L50 26C53 31 52 43 44 48C38 51 26 51 20 48C12 43 11 31 14 26Z" fill="#fff" stroke="#5368A6" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M22 33C23.5 31 26.5 31 28 33M36 33C37.5 31 40.5 31 42 33" stroke="#5368A6" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M29 38C30.5 40 33.5 40 35 38" stroke="#EA7CA8" stroke-width="2.6" stroke-linecap="round"/>
+              <rect x="16" y="47" width="32" height="8" rx="4" fill="#DCEBFF" stroke="#5368A6" stroke-width="2.2"/>
+            </svg>
           </div>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn btn-ghost" id="favToggleBtn" title="В избранное">☆</button>
-            <button type="button" class="btn btn-soft" id="resetSessionBtn">Начать заново</button>
+          <div>
+            <span class="pill pill-blue">Котова · Лискова · ФИПИ-2027</span>
+            <h1>Привет! Готовимся спокойно</h1>
+            <p class="muted">75 конспектов по кодификатору и полные варианты с проверкой</p>
           </div>
         </div>
+        <div class="hero-right">
+          <span class="pill pill-lav">до ЕГЭ осталось</span>
+          <div class="days" id="daysLeft">—</div>
+          <div class="muted small" id="examDateLabel">—</div>
+        </div>
+      </section>
 
-        <div class="progress-bar"><div class="progress-fill" id="sessionBar"></div></div>
-        <div class="muted" id="sessionProgressText" style="margin-bottom:14px;">Выполнено: 0</div>
-
-        <div class="trainer-grid">
-          <div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <span class="pill pill-blue" id="qBlockBadge">Блок</span>
-              <span class="pill pill-lav" id="qTopicBadge">Тема</span>
+      <div class="practice-bar card">
+        <div class="mode-row">
+          <div class="seg" role="tablist" aria-label="Режим тренировки">
+            <button type="button" class="seg-btn active" id="modeVariant">По варианту</button>
+            <button type="button" class="seg-btn" id="modeBlock">По разделу</button>
+          </div>
+          <div class="part-row" id="partRow">
+            <div class="seg small" role="tablist" aria-label="Часть варианта">
+              <button type="button" class="seg-btn active" id="part1">Часть 1</button>
+              <button type="button" class="seg-btn" id="part2">Часть 2</button>
             </div>
-            <p class="q-text" id="qPrompt"></p>
-            <div class="statements" id="qItems"></div>
+          </div>
+          <select id="blockSelect" class="select" aria-label="Раздел" hidden></select>
+        </div>
 
-            <form class="answer-row" id="answerForm">
-              <input class="digit-input" id="answerInput" type="tel" inputmode="numeric" autocomplete="off" placeholder="Цифры..." />
-              <button class="btn btn-primary" type="submit" id="checkBtn">Проверить</button>
-              <button class="btn btn-ghost" type="button" id="prevQBtn">←</button>
-              <button class="btn btn-pink" type="button" id="nextQBtn">Следующий →</button>
+        <div class="variant-row" id="variantRow" aria-label="Выбор варианта"></div>
+      </div>
+
+      <div class="practice-grid">
+        <section class="card question-card" id="questionCard" aria-live="polite">
+          <div class="q-head">
+            <div class="q-badges">
+              <span class="pill pill-blue" id="qBlock">—</span>
+              <span class="pill pill-lav" id="qTopic">—</span>
+              <span class="pill pill-ghost" id="qCounter">—</span>
+            </div>
+            <button type="button" class="icon-btn star" id="favBtn" title="В избранное" aria-label="В избранное">☆</button>
+          </div>
+
+          <div id="qTextWrap">
+            <p class="q-text" id="qText"></p>
+            <div class="q-note" id="qNote" hidden></div>
+            <div class="q-items" id="qItems"></div>
+
+            <div class="q-image" id="qImageWrap" hidden>
+              <button type="button" class="scan-btn" id="qImageBtn">
+                <span>Открыть скан страницы</span>
+                <small id="qImageNote"></small>
+              </button>
+            </div>
+
+            <form class="answer-row" id="answerForm" autocomplete="off">
+              <input class="answer-input" id="answerInput" type="text" inputmode="numeric" placeholder="Цифры, например 135" aria-label="Ответ цифрами" />
+              <button class="btn btn-primary" type="submit">Проверить</button>
+              <button class="btn btn-ghost" type="button" id="prevBtn" aria-label="Предыдущее задание">←</button>
+              <button class="btn btn-soft" type="button" id="nextBtn">Следующее →</button>
             </form>
 
-            <div class="toast" id="saveToast">Прогресс сохраняется локально в браузере</div>
-          </div>
-
-          <div class="result-panel" id="resultPanel">
-            <h3 id="resultTitle">Введите цифровой ответ</h3>
-            <div class="muted" id="resultHint" style="margin-top:4px;"></div>
-            <div id="resultBody" style="display:none; margin-top:10px;">
-              <div class="muted">Правильный ответ:</div>
-              <div class="ans-badge" id="correctAnsBox">—</div>
-              <div style="font-weight:800; margin-bottom:4px;">Пояснение:</div>
-              <div id="explanationBox" style="font-size:14px; line-height:1.45;"></div>
+            <div class="feedback" id="feedback" hidden>
+              <div class="feedback-head">
+                <span class="feedback-title" id="fbTitle"></span>
+                <span class="feedback-answer" id="fbAnswer"></span>
+              </div>
+              <p id="fbExplain"></p>
             </div>
           </div>
-        </div>
+
+          <div id="openWrap" hidden>
+            <div class="open-hint" id="openHint"></div>
+            <label class="lbl" for="openAnswer">Мой ответ</label>
+            <textarea class="open-area" id="openAnswer" placeholder="Запиши ответ так, как писал бы в бланке № 2…"></textarea>
+            <div class="open-actions">
+              <button type="button" class="btn btn-primary" id="saveOpenBtn">Сохранить ответ</button>
+              <span class="muted small" id="openSaved"></span>
+            </div>
+            <div class="self-check" id="selfCheck">
+              <span class="muted small">Самопроверка по критериям:</span>
+              <button type="button" class="score-btn" data-score="0">0</button>
+              <button type="button" class="score-btn" data-score="1">1</button>
+              <button type="button" class="score-btn" data-score="2">2</button>
+              <button type="button" class="score-btn" data-score="3">3</button>
+              <span class="muted small" id="selfScoreLabel"></span>
+            </div>
+            <div class="scan-list" id="openScans"></div>
+          </div>
+
+          <div class="q-tools">
+            <button type="button" class="link-btn" id="resetBtn">Сбросить ответы набора</button>
+            <span class="muted small" id="saveState">Прогресс сохраняется в браузере</span>
+          </div>
+        </section>
+
+        <aside class="side">
+          <section class="card side-card">
+            <div class="side-head">
+              <h3>Карта заданий</h3>
+              <span class="pill pill-ok" id="progressPill">0%</span>
+            </div>
+            <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+            <p class="muted small" id="progressText">0 из 0</p>
+            <div class="qmap" id="qmap"></div>
+          </section>
+
+          <section class="card side-card">
+            <h3>Сегодня</h3>
+            <div class="mini-stats">
+              <div><strong id="todayDone">0</strong><span>заданий</span></div>
+              <div><strong id="todayRight">0</strong><span>верно</span></div>
+            </div>
+            <p class="muted small" id="weakBlock">—</p>
+            <button type="button" class="btn btn-soft wide" data-view="notes">К конспектам →</button>
+          </section>
+        </aside>
       </div>
     </section>
 
+    <!-- КОНСПЕКТЫ -->
     <section class="view" id="view-notes">
-      <div class="card">
-        <div class="section-head" style="margin-top:0;">
-          <h2>Конспекты по кодификатору ЕГЭ</h2>
-          <button type="button" class="btn btn-soft" id="practiceThisBlockBtn">Решать этот блок →</button>
+      <div class="notes-head">
+        <div>
+          <h1>Конспекты по кодификатору</h1>
+          <p class="muted">75 пунктов ФИПИ-2027: определения, ключевое, ловушки и термины</p>
         </div>
-        <div class="notes-grid">
-          <div class="list" id="codifierNav" style="align-content:start;"></div>
-          <div>
+        <div class="search-wrap">
+          <input type="search" id="notesSearch" class="search" placeholder="Поиск: истина, рынок, семья…" aria-label="Поиск по конспектам" />
+          <span class="search-count" id="searchCount"></span>
+        </div>
+      </div>
+
+      <div class="notes-grid">
+        <aside class="card notes-nav" id="notesNav" aria-label="Разделы кодификатора"></aside>
+        <article class="card note-card" id="noteCard">
+          <div class="note-top">
             <span class="pill pill-pink" id="noteCode">—</span>
-            <h3 id="noteTitle" style="margin-top:8px;">—</h3>
-            <div class="list" id="notePoints" style="margin-top:10px;"></div>
-            <label for="personalNote" style="display:block; font-weight:800; margin-top:14px;">Мои заметки по разделу</label>
-            <textarea class="my-note" id="personalNote" placeholder="Запишите определения, исключения и ловушки..."></textarea>
-            <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
-              <button type="button" class="btn btn-primary" id="savePersonalNoteBtn">Сохранить заметку</button>
-              <span class="muted" id="noteSavedStatus"></span>
-            </div>
+            <span class="muted small" id="noteSection"></span>
           </div>
-        </div>
+          <h2 id="noteTitle">—</h2>
+          <p class="note-def" id="noteDef"></p>
+
+          <h3 class="block-title">Ключевое</h3>
+          <ul class="key-list" id="noteKey"></ul>
+
+          <div class="traps" id="noteTrapsWrap">
+            <h3 class="block-title">Ловушки ЕГЭ</h3>
+            <ul id="noteTraps"></ul>
+          </div>
+
+          <h3 class="block-title">Термины</h3>
+          <div class="terms" id="noteTerms"></div>
+
+          <div class="note-actions">
+            <button type="button" class="btn btn-pink" id="practiceBlockBtn">Решать задания по разделу →</button>
+            <button type="button" class="btn btn-ghost" id="prevNoteBtn">← Предыдущий</button>
+            <button type="button" class="btn btn-ghost" id="nextNoteBtn">Следующий →</button>
+          </div>
+
+          <label class="lbl" for="personalNote">Мои заметки по пункту</label>
+          <textarea class="personal-note" id="personalNote" placeholder="Запиши, что путаешь, свои примеры и ассоциации…"></textarea>
+          <div class="note-save-row">
+            <button type="button" class="btn btn-primary" id="saveNoteBtn">Сохранить заметку</button>
+            <span class="muted small" id="noteSaved"></span>
+          </div>
+        </article>
       </div>
     </section>
 
+    <!-- СТАТИСТИКА -->
     <section class="view" id="view-stats">
-      <div class="card">
-        <div class="section-head" style="margin-top:0;">
-          <h2>Статистика и история решений</h2>
-          <button type="button" class="btn btn-ghost" id="clearHistoryBtn">Очистить историю</button>
-        </div>
-        <div class="stats-grid" id="statsCards"></div>
-        <h3 style="margin-bottom:8px;">Точность по блокам</h3>
-        <div class="list" id="blockStatsList" style="margin-bottom:18px;"></div>
-        <h3 style="margin-bottom:8px;">Последние попытки</h3>
-        <div class="list" id="historyList"></div>
+      <div class="section-title">
+        <div><h1>Статистика</h1><p class="muted">История попыток и точность по разделам</p></div>
+        <button type="button" class="btn btn-ghost" id="clearHistoryBtn">Очистить историю</button>
+      </div>
+      <div class="stat-cards" id="statCards"></div>
+      <div class="two-col">
+        <section class="card">
+          <h3>Точность по разделам</h3>
+          <div class="bars" id="blockBars"></div>
+        </section>
+        <section class="card">
+          <h3>Последние попытки</h3>
+          <div class="history" id="historyList"></div>
+        </section>
       </div>
     </section>
 
+    <!-- ИЗБРАННОЕ -->
     <section class="view" id="view-favorites">
-      <div class="card">
-        <h2 style="margin-bottom:10px;">Избранные задания</h2>
-        <div class="list" id="favoritesList"></div>
-      </div>
+      <div class="section-title"><div><h1>Избранное</h1><p class="muted">Задания, к которым стоит вернуться</p></div></div>
+      <div class="card"><div class="list" id="favList"></div></div>
     </section>
 
+    <!-- НАСТРОЙКИ -->
     <section class="view" id="view-settings">
-      <div class="card">
-        <h2 style="margin-bottom:10px;">Настройки подготовки</h2>
-        <div class="settings-row">
-          <label for="examDateInput" style="font-weight:800;">Дата ЕГЭ</label>
-          <input type="date" id="examDateInput" class="select-pill" />
-          <button type="button" class="btn btn-primary" id="saveExamDateBtn">Сохранить дату</button>
-        </div>
-        <p class="muted" style="margin-top:14px;">
-          В стартовом банке лежат 10 тренировочных заданий в формате сборника Котовой и Лисковой.
-          Чтобы добавить свои задания, дополните массив <code>QUESTIONS</code> в этом файле.
-        </p>
+      <div class="section-title"><div><h1>Настройки</h1><p class="muted">Дата экзамена, данные и сброс прогресса</p></div></div>
+      <div class="two-col">
+        <section class="card">
+          <h3>Дата ЕГЭ</h3>
+          <p class="muted small">От неё считается обратный отсчёт.</p>
+          <div class="settings-row">
+            <input type="date" id="examDateInput" class="input" />
+            <button type="button" class="btn btn-primary" id="saveExamDate">Сохранить</button>
+          </div>
+        </section>
+        <section class="card">
+          <h3>Данные</h3>
+          <p class="muted small">Прогресс хранится только в этом браузере. Можно выгрузить копию.</p>
+          <div class="settings-row">
+            <button type="button" class="btn btn-soft" id="exportBtn">Скачать прогресс</button>
+            <button type="button" class="btn btn-ghost" id="importBtn">Загрузить файл</button>
+            <input type="file" id="importFile" accept="application/json" hidden />
+          </div>
+          <div class="settings-row">
+            <button type="button" class="btn btn-ghost danger" id="resetAllBtn">Сбросить всё</button>
+          </div>
+        </section>
       </div>
+      <section class="card about">
+        <h3>О сборнике</h3>
+        <p class="muted">Задания и сканы страниц — из сборника «ЕГЭ-2027. Обществознание. 30 типовых вариантов» (О. А. Котова, Т. Е. Лискова). Конспекты составлены по официальному кодификатору ФИПИ-2027. Сайт личный, для подготовки к экзамену.</p>
+      </section>
     </section>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-body" role="dialog" aria-modal="true" aria-label="Скан страницы">
+      <div class="modal-head">
+        <span id="modalTitle">Скан страницы</span>
+        <button type="button" class="icon-btn" data-close="1" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-scroll"><img id="modalImage" alt="Скан страницы сборника" /></div>
+    </div>
   </div>
 
-  <script>
-    (function () {
-      var STORE_KEY = "ege_soc_cabinet_v1";
-      var memoryFallback = null;
+  <div class="toast" id="toast" hidden></div>
 
-      var CODIFIER = [
-        {
-          id: "human",
-          code: "Раздел 1",
-          title: "Человек в обществе",
-          points: [
-            "Биосоциальная природа человека: индивид (единичный представитель), индивидуальность (уникальность), личность (социально значимые качества).",
-            "Деятельность включает субъект, объект, мотив, цель, средства, действия и результат.",
-            "Познание: чувственное (ощущение, восприятие, представление) и рациональное (понятие, суждение, умозаключение).",
-            "Истина объективна; критерий практики — главный, но не единственный."
-          ]
-        },
-        {
-          id: "economy",
-          code: "Раздел 2",
-          title: "Экономическая жизнь общества",
-          points: [
-            "Факторы производства и доходы: труд (зарплата), земля (рента), капитал (процент), предпринимательство (прибыль), информация (роялти).",
-            "Постоянные издержки в краткосрочном периоде не зависят от объёма выпуска (аренда, оклады, страховка).",
-            "Монетарная политика (ЦБ): ключевая ставка, норма резервов, операции на открытом рынке.",
-            "Фискальная политика (правительство): налоги и государственные расходы."
-          ]
-        },
-        {
-          id: "social",
-          code: "Раздел 3",
-          title: "Социальная сфера",
-          points: [
-            "Критерии стратификации: доход, власть, образование, престиж профессии.",
-            "Социальная мобильность: вертикальная (восходящая/нисходящая) и горизонтальная; индивидуальная и групповая.",
-            "Семья: нуклеарная и расширенная; демократическая (партнёрская) и традиционная.",
-            "Социальный контроль включает социальные нормы и санкции (формальные и неформальные)."
-          ]
-        },
-        {
-          id: "politics",
-          code: "Раздел 4",
-          title: "Политическая сфера",
-          points: [
-            "Форма государства = форма правления + форма территориального устройства + политический режим.",
-            "Пропорциональная система: единый округ, партийные списки, избирательный барьер.",
-            "Мажоритарная система: одномандатные округа, победа кандидата, набравшего большинство.",
-            "Политическое лидерство по Веберу: традиционное, харизматическое, рационально-легальное."
-          ]
-        },
-        {
-          id: "law",
-          code: "Раздел 5",
-          title: "Правовое регулирование",
-          points: [
-            "Отрасли частного права: гражданское, семейное, трудовое; публичного: конституционное, административное, уголовное.",
-            "Административные наказания (КоАП): предупреждение, штраф, лишение спецправа, арест, дисквалификация.",
-            "Дисциплинарные взыскания (ТК РФ): только замечание, выговор, увольнение — штрафа нет.",
-            "Гражданская дееспособность в полном объёме наступает с 18 лет (раньше — при эмансипации или браке)."
-          ]
-        }
-      ];
-
-      var QUESTIONS = [
-        {
-          id: "kl-v1-1",
-          source: "Котова · Лискова",
-          variant: 1,
-          num: 1,
-          block: "human",
-          topic: "Познание",
-          ordered: false,
-          prompt: "Ниже приведён перечень терминов. Все они, за исключением двух, относятся к формам чувственного познания. Найдите две цифры, «выпадающие» из общего ряда.",
-          items: ["1) ощущение", "2) восприятие", "3) понятие", "4) представление", "5) суждение"],
-          answer: "35",
-          explanation: "Ощущение, восприятие и представление — формы чувственного познания. Понятие (3) и суждение (5) относятся к рациональному познанию."
-        },
-        {
-          id: "kl-v1-2",
-          source: "Котова · Лискова",
-          variant: 1,
-          num: 5,
-          block: "economy",
-          topic: "Издержки фирмы",
-          ordered: false,
-          prompt: "Выберите верные суждения об издержках фирмы в краткосрочном периоде и запишите цифры, под которыми они указаны.",
-          items: [
-            "1) К постоянным издержкам относят оплату сырья и комплектующих.",
-            "2) Арендная плата за помещение не меняется при колебаниях выпуска.",
-            "3) Сдельная оплата рабочих относится к переменным издержкам.",
-            "4) В долгосрочном периоде все издержки становятся переменными.",
-            "5) Страховые взносы за здание зависят от числа проданных товаров."
-          ],
-          answer: "234",
-          explanation: "Верны 2, 3 и 4. Сырьё (1) — переменная издержка, а страховка здания (5) в краткосрочном периоде постоянна."
-        },
-        {
-          id: "kl-v1-3",
-          source: "Котова · Лискова",
-          variant: 1,
-          num: 8,
-          block: "social",
-          topic: "Социальная мобильность",
-          ordered: false,
-          prompt: "Выберите верные суждения о социальной стратификации и мобильности.",
-          items: [
-            "1) Переезд инженера на аналогичную должность в другой город — горизонтальная мобильность.",
-            "2) Социальная стратификация отражает неравенство доступа к благам.",
-            "3) В кастовом обществе вертикальная мобильность максимальна.",
-            "4) Образование служит одним из социальных лифтов.",
-            "5) Межпоколенная мобильность сравнивает статус одного человека за год."
-          ],
-          answer: "124",
-          explanation: "Верны 1, 2 и 4. В кастовом обществе переходы закрыты (3), а межпоколенная мобильность сравнивает родителей и детей (5)."
-        },
-        {
-          id: "kl-v1-4",
-          source: "Котова · Лискова",
-          variant: 1,
-          num: 10,
-          block: "politics",
-          topic: "Избирательные системы",
-          ordered: false,
-          prompt: "Выберите верные суждения о пропорциональной избирательной системе.",
-          items: [
-            "1) Голосование проходит по партийным спискам.",
-            "2) Создаётся единый общенациональный избирательный округ.",
-            "3) Мандаты распределяются пропорционально набранным голосам.",
-            "4) Победителем становится только кандидат, набравший более 50% в округе.",
-            "5) Избирательный барьер отсекает партии с минимальной поддержкой."
-          ],
-          answer: "1235",
-          explanation: "Признаки пропорциональной системы — 1, 2, 3, 5. Пункт 4 описывает мажоритарную систему абсолютного большинства."
-        },
-        {
-          id: "kl-v1-5",
-          source: "Котова · Лискова",
-          variant: 1,
-          num: 14,
-          block: "law",
-          topic: "Полномочия органов РФ",
-          ordered: true,
-          prompt: "Установите соответствие между полномочиями и субъектами: 1 — Госдума, 2 — Совет Федерации, 3 — Правительство РФ. Запишите 5 цифр без пробелов.",
-          items: [
-            "А) объявление амнистии",
-            "Б) утверждение изменения границ между субъектами РФ",
-            "В) разработка федерального бюджета",
-            "Г) назначение выборов Президента РФ",
-            "Д) управление федеральной собственностью"
-          ],
-          answer: "12323",
-          explanation: "А — Госдума (1), Б — Совет Федерации (2), В — Правительство (3), Г — Совет Федерации (2), Д — Правительство (3)."
-        },
-        {
-          id: "kl-v2-1",
-          source: "Котова · Лискова",
-          variant: 2,
-          num: 2,
-          block: "human",
-          topic: "Деятельность",
-          ordered: false,
-          prompt: "Выберите верные суждения о деятельности человека.",
-          items: [
-            "1) Деятельность человека носит осознанный и целенаправленный характер.",
-            "2) В структуре деятельности цель предшествует выбору средств.",
-            "3) Объектом деятельности может быть только предмет природы.",
-            "4) Игра ориентирована прежде всего на сам процесс.",
-            "5) Потребность — осознанная нужда в том, что необходимо для жизни."
-          ],
-          answer: "1245",
-          explanation: "Верны 1, 2, 4, 5. Объектом может быть и другой человек, группа или информация, поэтому 3 неверно."
-        },
-        {
-          id: "kl-v2-2",
-          source: "Котова · Лискова",
-          variant: 2,
-          num: 6,
-          block: "economy",
-          topic: "Роль государства",
-          ordered: false,
-          prompt: "Выберите верные суждения о роли государства в рыночной экономике.",
-          items: [
-            "1) Государство производит общественные блага.",
-            "2) Центральный банк устанавливает ключевую ставку.",
-            "3) В рынке государство директивно задаёт цены на все товары.",
-            "4) Антимонопольное регулирование защищает конкуренцию.",
-            "5) Пособия и пенсии относятся к социальной политике."
-          ],
-          answer: "1245",
-          explanation: "Верны 1, 2, 4, 5. Директивное ценообразование (3) характерно для командной экономики."
-        },
-        {
-          id: "kl-v2-3",
-          source: "Котова · Лискова",
-          variant: 2,
-          num: 9,
-          block: "social",
-          topic: "Семья",
-          ordered: false,
-          prompt: "Выберите верные суждения о функциях и типах семьи.",
-          items: [
-            "1) Репродуктивная функция связана с рождением детей.",
-            "2) В партнёрской семье домашние обязанности распределяются гибко.",
-            "3) Нуклеарная семья включает три и более поколений под одной крышей.",
-            "4) Первичная социализация ребёнка начинается в семье.",
-            "5) Хозяйственно-бытовая функция включает ведение общего бюджета."
-          ],
-          answer: "1245",
-          explanation: "Верны 1, 2, 4, 5. Несколько поколений вместе (3) — это расширенная (многопоколенная) семья."
-        },
-        {
-          id: "kl-v2-4",
-          source: "Котова · Лискова",
-          variant: 2,
-          num: 11,
-          block: "politics",
-          topic: "Политические партии",
-          ordered: false,
-          prompt: "Выберите верные суждения о политических партиях.",
-          items: [
-            "1) Главная цель партии — борьба за политическую власть.",
-            "2) Кадровые партии опираются на узкий круг активистов и спонсоров.",
-            "3) Массовые партии ведут работу только в месяц выборов.",
-            "4) Партии выполняют функцию политической социализации граждан.",
-            "5) По отношению к власти партии делят на правящие и оппозиционные."
-          ],
-          answer: "1245",
-          explanation: "Верны 1, 2, 4, 5. Постоянная работа с широким членством отличает массовые партии, а работа «от выборов к выборам» (3) — кадровые."
-        },
-        {
-          id: "kl-v2-5",
-          source: "Котова · Лискова",
-          variant: 2,
-          num: 15,
-          block: "law",
-          topic: "Трудовое право",
-          ordered: false,
-          prompt: "Выберите верные суждения о трудовом праве РФ.",
-          items: [
-            "1) Работодатель вправе назначить денежный штраф за опоздание.",
-            "2) Замечание, выговор и увольнение — дисциплинарные взыскания.",
-            "3) Трудовой договор по общему правилу заключают с 16 лет.",
-            "4) Для несовершеннолетних устанавливается сокращённое рабочее время.",
-            "5) Испытательный срок назначают всем выпускникам без исключения."
-          ],
-          answer: "234",
-          explanation: "Верны 2, 3, 4. Штрафа в ТК РФ нет (1), а для ряда категорий — включая несовершеннолетних и выпускников по профилю в первый год — испытание запрещено (5)."
-        }
-      ];
-
-      var TIPS = [
-        "В заданиях на соответствие и выбор цифр сначала вычёркивай заведомо ложные пункты.",
-        "Различай ТК РФ и КоАП: в трудовом праве нет штрафа, а в административном — выговора.",
-        "После ошибки запиши в конспект не ответ, а признак, по которому спутал понятия.",
-        "Решай блок на 5–10 заданий, если проседает одна тема, и вариант — для проверки темпа."
-      ];
-
-      var defaultState = {
-        examDate: "2027-06-04",
-        mode: "variant",
-        variant: 1,
-        block: "economy",
-        cursors: { "variant:1": 0, "variant:2": 0 },
-        sessionAnswers: {},
-        history: [],
-        favorites: [],
-        notes: {},
-        plan: [
-          { id: "p1", text: "Решить 5 заданий Котовой и Лисковой", done: false },
-          { id: "p2", text: "Повторить тему: правовое регулирование", done: false },
-          { id: "p3", text: "Дописать тезисы в конспект по экономике", done: false }
-        ],
-        tipIdx: 0,
-        activeNoteBlock: "human"
-      };
-
-      function cloneDefault() {
-        return JSON.parse(JSON.stringify(defaultState));
-      }
-
-      function loadState() {
-        try {
-          var raw = window.localStorage.getItem(STORE_KEY);
-          if (!raw) return cloneDefault();
-          return Object.assign(cloneDefault(), JSON.parse(raw));
-        } catch (err) {
-          return memoryFallback ? JSON.parse(JSON.stringify(memoryFallback)) : cloneDefault();
-        }
-      }
-
-      var state = loadState();
-
-      function saveState() {
-        memoryFallback = JSON.parse(JSON.stringify(state));
-        try {
-          window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
-        } catch (err) {
-          var toast = document.getElementById("saveToast");
-          if (toast) toast.textContent = "Сохраняется в текущей вкладке (хранилище браузера ограничено)";
-        }
-      }
-
-      function $(id) {
-        return document.getElementById(id);
-      }
-
-      function blockName(id) {
-        for (var i = 0; i < CODIFIER.length; i++) {
-          if (CODIFIER[i].id === id) return CODIFIER[i].title;
-        }
-        return id;
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function normalizeAnswer(val, ordered) {
-        var digits = String(val || "").replace(/\D+/g, "");
-        if (!digits) return "";
-        if (ordered) return digits;
-        var seen = {};
-        var out = [];
-        for (var i = 0; i < digits.length; i++) {
-          var ch = digits.charAt(i);
-          if (!seen[ch]) {
-            seen[ch] = true;
-            out.push(ch);
-          }
-        }
-        out.sort();
-        return out.join("");
-      }
-
-      function sessionKey() {
-        return state.mode === "variant" ? "variant:" + state.variant : "block:" + state.block;
-      }
-
-      function currentList() {
-        var out = [];
-        for (var i = 0; i < QUESTIONS.length; i++) {
-          var q = QUESTIONS[i];
-          if (state.mode === "variant" && q.variant === Number(state.variant)) out.push(q);
-          if (state.mode === "block" && q.block === state.block) out.push(q);
-        }
-        return out;
-      }
-
-      function scrollToEl(el) {
-        if (!el) return;
-        try {
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
-        } catch (err) {
-          el.scrollIntoView(true);
-        }
-      }
-
-      function renderCountdown() {
-        var now = new Date();
-        var target = new Date(state.examDate + "T09:00:00");
-        var diff = Math.max(0, Math.ceil((target - now) / 86400000));
-        var mod10 = diff % 10;
-        var mod100 = diff % 100;
-        var word =
-          mod10 === 1 && mod100 !== 11
-            ? "день"
-            : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
-            ? "дня"
-            : "дней";
-        $("daysLeft").textContent = diff + " " + word;
-        $("examDateInput").value = state.examDate;
-      }
-
-      function renderPlan() {
-        var box = $("planList");
-        box.innerHTML = "";
-        var doneCount = 0;
-        state.plan.forEach(function (item) {
-          if (item.done) doneCount++;
-          var label = document.createElement("label");
-          label.className = "plan-item" + (item.done ? " done" : "");
-          var cb = document.createElement("input");
-          cb.type = "checkbox";
-          cb.checked = item.done;
-          cb.addEventListener("change", function () {
-            item.done = cb.checked;
-            saveState();
-            renderPlan();
-          });
-          var span = document.createElement("span");
-          span.textContent = item.text;
-          label.appendChild(cb);
-          label.appendChild(span);
-          box.appendChild(label);
-        });
-        $("planCounter").textContent = doneCount + " / " + state.plan.length;
-      }
-
-      function renderSelectors() {
-        var seen = {};
-        var variants = [];
-        QUESTIONS.forEach(function (q) {
-          if (!seen[q.variant]) {
-            seen[q.variant] = true;
-            variants.push(q.variant);
-          }
-        });
-        variants.sort(function (a, b) { return a - b; });
-
-        $("variantSelect").innerHTML = variants
-          .map(function (v) { return '<option value="' + v + '">Вариант ' + v + "</option>"; })
-          .join("");
-        $("variantSelect").value = String(state.variant);
-
-        $("blockSelect").innerHTML = CODIFIER.map(function (c) {
-          return '<option value="' + c.id + '">' + escapeHtml(c.title) + "</option>";
-        }).join("");
-        $("blockSelect").value = state.block;
-
-        $("modeVariantBtn").classList.toggle("active", state.mode === "variant");
-        $("modeBlockBtn").classList.toggle("active", state.mode === "block");
-        $("startVariantQuick").classList.toggle("active", state.mode === "variant");
-        $("startBlockQuick").classList.toggle("active", state.mode === "block");
-        $("variantSelect").style.display = state.mode === "variant" ? "inline-block" : "none";
-        $("blockSelect").style.display = state.mode === "block" ? "inline-block" : "none";
-      }
-
-      function renderQuestion() {
-        renderSelectors();
-        var list = currentList();
-        var key = sessionKey();
-        var idx = Math.min(state.cursors[key] || 0, Math.max(0, list.length - 1));
-        state.cursors[key] = idx;
-        var q = list[idx];
-        if (!q) return;
-
-        var answeredMap = state.sessionAnswers[key] || {};
-        var doneInSession = list.filter(function (item) {
-          return Boolean(answeredMap[item.id]);
-        }).length;
-        var pct = list.length ? Math.round((doneInSession / list.length) * 100) : 0;
-
-        $("sessionTitle").textContent =
-          state.mode === "variant"
-            ? "Вариант " + q.variant + " · № " + q.num
-            : blockName(q.block) + " · " + (idx + 1) + " из " + list.length;
-        $("sessionSub").textContent =
-          q.source + " · режим «" + (state.mode === "variant" ? "вариант" : "блок") + "» · прогресс сохранён";
-        $("sessionBar").style.width = pct + "%";
-        $("sessionProgressText").textContent =
-          "Выполнено в наборе: " + doneInSession + " из " + list.length + " (" + pct + "%)";
-
-        $("qBlockBadge").textContent = blockName(q.block);
-        $("qTopicBadge").textContent = q.topic;
-        $("qPrompt").textContent = q.prompt;
-        $("qItems").innerHTML = q.items
-          .map(function (line) { return '<div class="stmt">' + escapeHtml(line) + "</div>"; })
-          .join("");
-
-        var isFav = state.favorites.indexOf(q.id) >= 0;
-        $("favToggleBtn").textContent = isFav ? "★" : "☆";
-
-        var prev = answeredMap[q.id];
-        var panel = $("resultPanel");
-        if (prev) {
-          $("answerInput").value = prev.given;
-          panel.className = "result-panel " + (prev.correct ? "ok" : "bad");
-          $("resultTitle").textContent = prev.correct ? "Верно!" : "Неверно";
-          $("resultHint").textContent = prev.correct
-            ? "Попытка записана в статистику."
-            : "Ваш ответ: " + (prev.given || "пусто") + ". Сверьтесь с разбором.";
-          $("resultBody").style.display = "block";
-          $("correctAnsBox").textContent = q.answer;
-          $("explanationBox").textContent = q.explanation;
-        } else {
-          $("answerInput").value = "";
-          panel.className = "result-panel";
-          $("resultTitle").textContent = "Введите цифровой ответ";
-          $("resultHint").textContent = q.ordered
-            ? "В этом задании важен порядок цифр."
-            : "Порядок цифр не важен — дубли уберутся автоматически.";
-          $("resultBody").style.display = "none";
-        }
-      }
-
-      function submitAnswer(e) {
-        if (e) e.preventDefault();
-        var list = currentList();
-        var key = sessionKey();
-        var q = list[state.cursors[key] || 0];
-        if (!q) return;
-
-        var given = normalizeAnswer($("answerInput").value, q.ordered);
-        if (!given) {
-          $("saveToast").textContent = "Введите хотя бы одну цифру";
-          return;
-        }
-        var expected = normalizeAnswer(q.answer, q.ordered);
-        var correct = given === expected;
-
-        state.sessionAnswers[key] = state.sessionAnswers[key] || {};
-        state.sessionAnswers[key][q.id] = { given: given, correct: correct };
-
-        var now = new Date();
-        var pad = function (n) { return n < 10 ? "0" + n : String(n); };
-        var ts = pad(now.getDate()) + "." + pad(now.getMonth() + 1) + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
-
-        state.history.unshift({
-          ts: ts,
-          qid: q.id,
-          label: "Вар. " + q.variant + " · № " + q.num + " (" + q.topic + ")",
-          block: q.block,
-          mode: state.mode,
-          given: given,
-          expected: q.answer,
-          correct: correct
-        });
-        state.history = state.history.slice(0, 120);
-
-        saveState();
-        $("saveToast").textContent = correct
-          ? "Результат сохранён · верно"
-          : "Результат сохранён · добавьте тезис в конспект";
-        renderQuestion();
-        renderStats();
-      }
-
-      function renderNotes() {
-        var nav = $("codifierNav");
-        nav.innerHTML = "";
-        CODIFIER.forEach(function (sec) {
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "topic-btn" + (sec.id === state.activeNoteBlock ? " active" : "");
-          btn.textContent = sec.code + ". " + sec.title;
-          btn.dataset.noteBlock = sec.id;
-          nav.appendChild(btn);
-        });
-
-        var current = CODIFIER[0];
-        for (var i = 0; i < CODIFIER.length; i++) {
-          if (CODIFIER[i].id === state.activeNoteBlock) {
-            current = CODIFIER[i];
-            break;
-          }
-        }
-        $("noteCode").textContent = current.code;
-        $("noteTitle").textContent = current.title;
-        $("notePoints").innerHTML = current.points
-          .map(function (pt) { return '<div class="row-item">' + escapeHtml(pt) + "</div>"; })
-          .join("");
-        $("personalNote").value = state.notes[current.id] || "";
-        $("noteSavedStatus").textContent = "";
-      }
-
-      function renderStats() {
-        var total = state.history.length;
-        var ok = 0;
-        var solvedMap = {};
-        state.history.forEach(function (h) {
-          if (h.correct) {
-            ok++;
-            solvedMap[h.qid] = true;
-          }
-        });
-        var acc = total ? Math.round((ok / total) * 100) : 0;
-        var uniqueSolved = Object.keys(solvedMap).length;
-
-        $("statsCards").innerHTML = [
-          ["Попыток", total],
-          ["Верных", ok],
-          ["Точность", acc + "%"],
-          ["Освоено заданий", uniqueSolved + " / " + QUESTIONS.length]
-        ]
-          .map(function (pair) {
-            return '<div class="stat-card"><div class="muted">' + pair[0] + '</div><div class="stat-val">' + pair[1] + "</div></div>";
-          })
-          .join("");
-
-        $("blockStatsList").innerHTML = CODIFIER.map(function (c) {
-          var rows = state.history.filter(function (h) { return h.block === c.id; });
-          var right = rows.filter(function (r) { return r.correct; }).length;
-          var pct = rows.length ? Math.round((right / rows.length) * 100) : 0;
-          var cls = pct >= 70 ? "pill-ok" : "pill-blue";
-          var badge = rows.length ? pct + "%" : "нет данных";
-          return (
-            '<div class="row-item"><div><strong>' +
-            escapeHtml(c.title) +
-            '</strong><div class="muted">Попыток: ' +
-            rows.length +
-            '</div></div><span class="pill ' +
-            cls +
-            '">' +
-            badge +
-            "</span></div>"
-          );
-        }).join("");
-
-        $("historyList").innerHTML = total
-          ? state.history
-              .slice(0, 20)
-              .map(function (h) {
-                var modeLabel = h.mode === "variant" ? "вариант" : "блок";
-                var cls = h.correct ? "pill-ok" : "pill-bad";
-                var status = h.correct ? "Верно" : "Неверно";
-                return (
-                  '<div class="row-item"><div><strong>' +
-                  escapeHtml(h.label) +
-                  '</strong><div class="muted">' +
-                  escapeHtml(h.ts) +
-                  " · " +
-                  modeLabel +
-                  " · ответ " +
-                  escapeHtml(h.given) +
-                  " (эталон " +
-                  escapeHtml(h.expected) +
-                  ')</div></div><span class="pill ' +
-                  cls +
-                  '">' +
-                  status +
-                  "</span></div>"
-                );
-              })
-              .join("")
-          : '<div class="muted">Пока нет попыток — решите первое задание во вкладке «Задания».</div>';
-      }
-
-      function renderFavorites() {
-        var items = QUESTIONS.filter(function (q) {
-          return state.favorites.indexOf(q.id) >= 0;
-        });
-        $("favoritesList").innerHTML = items.length
-          ? items
-              .map(function (q) {
-                return (
-                  '<div class="row-item"><div><strong>Вариант ' +
-                  q.variant +
-                  " · № " +
-                  q.num +
-                  " · " +
-                  escapeHtml(q.topic) +
-                  '</strong><div class="muted">' +
-                  escapeHtml(q.prompt) +
-                  '</div></div><button type="button" class="btn btn-soft" data-open-fav="' +
-                  q.id +
-                  '">Открыть</button></div>'
-                );
-              })
-              .join("")
-          : '<div class="muted">Отмечайте сложные задания звёздочкой ☆, чтобы возвращаться к ним перед экзаменом.</div>';
-      }
-
-      function switchView(name, shouldScroll) {
-        document.querySelectorAll(".view").forEach(function (v) {
-          v.classList.remove("active");
-        });
-        document.querySelectorAll(".nav-tile").forEach(function (b) {
-          b.classList.toggle("active", b.dataset.view === name);
-        });
-        var target = $("view-" + name);
-        if (target) {
-          target.classList.add("active");
-          if (shouldScroll) scrollToEl(target);
-        }
-        if (name === "stats") renderStats();
-        if (name === "notes") renderNotes();
-        if (name === "favorites") renderFavorites();
-      }
-
-      document.addEventListener("click", function (e) {
-        var el = e.target.closest("button");
-        if (!el) return;
-
-        if (el.dataset.view) {
-          switchView(el.dataset.view, true);
-          return;
-        }
-        if (el.dataset.noteBlock) {
-          state.activeNoteBlock = el.dataset.noteBlock;
-          saveState();
-          renderNotes();
-          return;
-        }
-        if (el.dataset.openFav) {
-          var favId = el.dataset.openFav;
-          var found = null;
-          for (var i = 0; i < QUESTIONS.length; i++) {
-            if (QUESTIONS[i].id === favId) { found = QUESTIONS[i]; break; }
-          }
-          if (!found) return;
-          state.mode = "variant";
-          state.variant = found.variant;
-          var list = currentList();
-          var pos = 0;
-          for (var j = 0; j < list.length; j++) {
-            if (list[j].id === found.id) { pos = j; break; }
-          }
-          state.cursors[sessionKey()] = pos;
-          saveState();
-          switchView("practice", true);
-          renderQuestion();
-          return;
-        }
-
-        switch (el.id) {
-          case "startVariantQuick":
-            state.mode = "variant";
-            saveState();
-            switchView("practice", true);
-            renderQuestion();
-            break;
-          case "startBlockQuick":
-            state.mode = "block";
-            saveState();
-            switchView("practice", true);
-            renderQuestion();
-            break;
-          case "openNotesQuick":
-            switchView("notes", true);
-            break;
-          case "openSettingsTop":
-            switchView("settings", true);
-            break;
-          case "modeVariantBtn":
-            state.mode = "variant";
-            saveState();
-            renderQuestion();
-            break;
-          case "modeBlockBtn":
-            state.mode = "block";
-            saveState();
-            renderQuestion();
-            break;
-          case "nextQBtn": {
-            var nextList = currentList();
-            var nextKey = sessionKey();
-            if (nextList.length) {
-              state.cursors[nextKey] = ((state.cursors[nextKey] || 0) + 1) % nextList.length;
-              saveState();
-              renderQuestion();
-            }
-            break;
-          }
-          case "prevQBtn": {
-            var prevList = currentList();
-            var prevKey = sessionKey();
-            if (prevList.length) {
-              state.cursors[prevKey] = ((state.cursors[prevKey] || 0) - 1 + prevList.length) % prevList.length;
-              saveState();
-              renderQuestion();
-            }
-            break;
-          }
-          case "resetSessionBtn": {
-            var resetKey = sessionKey();
-            state.sessionAnswers[resetKey] = {};
-            state.cursors[resetKey] = 0;
-            saveState();
-            renderQuestion();
-            break;
-          }
-          case "favToggleBtn": {
-            var curQ = currentList()[state.cursors[sessionKey()] || 0];
-            if (!curQ) return;
-            var idx = state.favorites.indexOf(curQ.id);
-            if (idx >= 0) state.favorites.splice(idx, 1);
-            else state.favorites.push(curQ.id);
-            saveState();
-            renderQuestion();
-            break;
-          }
-          case "savePersonalNoteBtn":
-            state.notes[state.activeNoteBlock] = $("personalNote").value;
-            saveState();
-            $("noteSavedStatus").textContent = "Сохранено";
-            break;
-          case "practiceThisBlockBtn":
-            state.mode = "block";
-            state.block = state.activeNoteBlock;
-            saveState();
-            switchView("practice", true);
-            renderQuestion();
-            break;
-          case "nextTipBtn":
-            state.tipIdx = (state.tipIdx + 1) % TIPS.length;
-            $("dailyTip").textContent = TIPS[state.tipIdx];
-            saveState();
-            break;
-          case "clearHistoryBtn":
-            state.history = [];
-            saveState();
-            renderStats();
-            break;
-          case "saveExamDateBtn":
-            if ($("examDateInput").value) {
-              state.examDate = $("examDateInput").value;
-              saveState();
-              renderCountdown();
-            }
-            break;
-        }
-      });
-
-      $("variantSelect").addEventListener("change", function (e) {
-        state.variant = Number(e.target.value);
-        saveState();
-        renderQuestion();
-      });
-
-      $("blockSelect").addEventListener("change", function (e) {
-        state.block = e.target.value;
-        saveState();
-        renderQuestion();
-      });
-
-      $("answerForm").addEventListener("submit", submitAnswer);
-
-      $("dailyTip").textContent = TIPS[state.tipIdx % TIPS.length];
-      renderCountdown();
-      renderPlan();
-      renderQuestion();
-      renderNotes();
-      renderStats();
-    })();
-  </script>
+  <script src="data/codifier/s1.js"></script>
+  <script src="data/codifier/s2.js"></script>
+  <script src="data/codifier/s3.js"></script>
+  <script src="data/codifier/s4.js"></script>
+  <script src="data/codifier/s5.js"></script>
+  <script src="data/variants/v1.js"></script>
+  <script src="data/variants/v2.js"></script>
+  <script src="assets/app.js"></script>
 </body>
 </html>
