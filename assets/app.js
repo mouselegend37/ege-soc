@@ -381,30 +381,45 @@
 
   /* ── Модалка ─────────────────────────────────────────── */
   function openScan(src, title) {
+    openScan.trigger = document.activeElement;
     $("modalTitle").textContent = title || "Скан страницы";
+    $("modalImage").alt = $("modalTitle").textContent;
     $("modalImage").src = src;
     $("modal").hidden = false;
+    $("modal").querySelector("button").focus();
+    $("modal").querySelector(".modal-scroll").scrollTop = 0;
     document.body.style.overflow = "hidden";
   }
   function closeModal() {
     $("modal").hidden = true;
-    $("modalImage").src = "";
+    $("modalImage").removeAttribute("src");
     document.body.style.overflow = "";
+    if (openScan.trigger) openScan.trigger.focus({ preventScroll: true });
   }
 
   /* ── Конспекты ───────────────────────────────────────── */
   function norm(s) {
     return String(s || "").toLowerCase().replace(/ё/g, "е");
   }
+  function lessonText(value) {
+    if (typeof value === "string") return value;
+    if (!value || typeof value !== "object") return "";
+    return Object.keys(value).filter(function (key) { return key !== "sources" && key !== "tone"; })
+      .map(function (key) { return lessonText(value[key]); }).join(" ");
+  }
   function itemMatches(it, q) {
     if (!q) return true;
-    var hay = [it.code, it.label, it.title, it.def, (it.key || []).join(" "), (it.traps || []).join(" "), (it.terms || []).map(function (p) { return p.join(" "); }).join(" ")].join(" ");
+    var hay = [it.code, it.label, it.title, it.def, (it.key || []).join(" "), (it.traps || []).join(" "), (it.terms || []).map(function (p) { return p.join(" "); }).join(" "), lessonText(it.lesson)].join(" ");
     return norm(hay).indexOf(q) >= 0;
   }
 
   function renderNotes() {
     var q = norm(state.notesQuery.trim());
     var found = ITEMS.filter(function (it) { return itemMatches(it, q); });
+    if (found.length && !found.some(function (it) { return it.code === state.noteCode; })) state.noteCode = found[0].code;
+    $("notesSearch").value = state.notesQuery;
+    $("notesToggle").textContent = "Все темы · " + ITEMS.length;
+    $("noteCard").hidden = !found.length;
     $("searchCount").textContent = q ? found.length + " из " + ITEMS.length : "";
 
     var nav = $("notesNav");
@@ -420,11 +435,10 @@
         var b = el("button", "nav-item" + (it.code === state.noteCode ? " active" : ""));
         b.type = "button";
         b.innerHTML = "<span>" + esc(it.code) + "</span>" + esc(it.label);
+        if (it.lesson) b.appendChild(el("small", "nav-interactive", "Разбор"));
+        if (it.code === state.noteCode) b.setAttribute("aria-current", "page");
         b.addEventListener("click", function () {
-          state.noteCode = it.code;
-          saveState();
-          renderNoteCard();
-          renderNotes();
+          selectNote(it.code);
         });
         items.appendChild(b);
       });
@@ -436,10 +450,7 @@
       nav.innerHTML = '<p class="muted small" style="padding:10px">Ничего не нашлось. Попробуй другое слово.</p>';
     }
 
-    var active = ITEM_BY_CODE[state.noteCode];
-    if (!active || (q && !itemMatches(active, q))) {
-      if (found.length) { state.noteCode = found[0].code; }
-    }
+    if ($("view-notes").classList.contains("active")) history.replaceState(null, "", "#notes/" + state.noteCode);
     renderNoteCard();
   }
 
@@ -471,18 +482,193 @@
     $("noteTerms").previousElementSibling.hidden = !(it.terms || []).length;
     terms.hidden = !(it.terms || []).length;
 
+    renderLesson(it);
     $("personalNote").value = state.notes[it.code] || "";
     $("noteSaved").textContent = "";
   }
 
+  function renderLesson(it) {
+    var host = $("noteLesson");
+    var lesson = it.lesson;
+    host.innerHTML = "";
+    host.hidden = !lesson;
+    if (!lesson) return;
+
+    var hero = el("div", "lesson-hero" + (lesson.map ? " lesson-world" : ""));
+    hero.appendChild(el("h3", "lesson-badge", lesson.badge));
+    hero.appendChild(el("p", "lesson-lead", lesson.lead || ""));
+    var jump = el("button", "lesson-jump", "К самопроверке ↓");
+    jump.type = "button";
+    jump.onclick = function () { host.querySelector(".lesson-option").focus(); };
+    hero.appendChild(jump);
+    host.appendChild(hero);
+
+    function section(title, cls) {
+      var node = el("section", "lesson-section" + (cls ? " " + cls : ""));
+      node.appendChild(el("h3", "lesson-heading", title));
+      host.appendChild(node);
+      return node;
+    }
+    function detailsGrid(title, rows, cls, intro) {
+      if (!rows || !rows.length) return;
+      var wrap = section(title, cls || "");
+      if (intro) wrap.appendChild(el("p", "lesson-intro", intro));
+      if (cls === "lesson-concepts") {
+        var trail = el("div", "lesson-trail");
+        rows.forEach(function (row, index) {
+          var stop = el("div", "lesson-trail-stop");
+          stop.appendChild(el("span", "lesson-trail-number", String(index + 1).padStart(2, "0")));
+          stop.appendChild(el("strong", null, row.title));
+          trail.appendChild(stop);
+          if (index < rows.length - 1) trail.appendChild(el("span", "lesson-trail-arrow", "→"));
+        });
+        wrap.appendChild(trail);
+      }
+      var grid = el("div", "lesson-details-grid");
+      rows.forEach(function (row, index) {
+        var card = el("details", "lesson-detail");
+        var summary = el("summary", "lesson-summary");
+        summary.appendChild(el("span", "lesson-step", row.step || String(index + 1).padStart(2, "0")));
+        summary.appendChild(el("span", "lesson-card-title", row.title || ""));
+        card.appendChild(summary);
+        card.appendChild(el("p", "lesson-card-copy", row.text || ""));
+        if (row.tag) summary.querySelector(".lesson-card-title").appendChild(el("small", "lesson-tag", row.tag));
+        grid.appendChild(card);
+      });
+      wrap.appendChild(grid);
+    }
+
+    if (lesson.compare && lesson.compare.length) {
+      var compare = section(lesson.compareTitle || "Сравни", "lesson-compare-section");
+      var columns = el("div", "lesson-compare");
+      lesson.compare.forEach(function (side) {
+        var card = el("section", "lesson-pillar lesson-pillar--" + (side.tone === "pink" ? "pink" : "blue"));
+        card.appendChild(el("span", "lesson-eyebrow", side.subtitle || ""));
+        card.appendChild(el("h4", "lesson-pillar-title", side.title || ""));
+        var list = el("ul", "lesson-points");
+        (side.points || []).forEach(function (point) { list.appendChild(el("li", null, point)); });
+        card.appendChild(list);
+        columns.appendChild(card);
+      });
+      compare.appendChild(columns);
+      var examples = el("div", "lesson-examples");
+      examples.appendChild(el("strong", null, "Сравни на примере"));
+      var pair = el("div", "lesson-pair");
+      pair.setAttribute("aria-live", "polite");
+      lesson.examples.forEach(function (row, i) {
+        var b = el("button", "lesson-example", row[0]);
+        b.type = "button";
+        b.setAttribute("aria-pressed", "false");
+        b.onclick = function () {
+          examples.querySelectorAll("button").forEach(function (v) { v.setAttribute("aria-pressed", String(v === b)); });
+          pair.replaceChildren(el("p", null, row[1]), el("p", null, row[2]));
+        };
+        examples.appendChild(b);
+        if (!i) b.click();
+      });
+      compare.append(examples, pair);
+    }
+
+    detailsGrid(lesson.modelsTitle, lesson.models, "lesson-models");
+    detailsGrid(lesson.conceptsTitle, lesson.concepts, "lesson-concepts");
+    detailsGrid(lesson.socialTitle, lesson.social, "lesson-social", lesson.socialLead);
+    detailsGrid(lesson.contrastTitle, lesson.contrasts, "lesson-contrasts");
+
+    if (lesson.map && lesson.map.length) {
+      var mapSection = section(lesson.mapTitle || "Карта понятий", "lesson-map-section");
+      var map = el("div", "lesson-map");
+      var core = el("div", "lesson-map-core");
+      core.setAttribute("aria-live", "polite");
+      map.appendChild(core);
+      lesson.map.forEach(function (row, index) {
+        var b = el("button", "lesson-map-node", row[0]);
+        b.type = "button";
+        b.setAttribute("aria-pressed", "false");
+        b.onclick = function () {
+          map.querySelectorAll("button").forEach(function (v) { v.setAttribute("aria-pressed", String(v === b)); });
+          core.replaceChildren(el("strong", null, row[1]), el("p", null, row[2]));
+        };
+        map.appendChild(b);
+        if (!index) b.click();
+      });
+      mapSection.appendChild(el("p", "lesson-intro", "Выбери элемент схемы, чтобы увидеть пример."));
+      mapSection.appendChild(map);
+    }
+    detailsGrid(lesson.typesTitle, lesson.types, "lesson-types");
+
+    if (lesson.factors && lesson.factors.length) {
+      var factors = section(lesson.factorsTitle || "Факторы", "lesson-factors-section");
+      var factorList = el("div", "lesson-factors");
+      lesson.factors.forEach(function (factor, index) {
+        factorList.appendChild(el("span", "lesson-factor lesson-factor--" + index, factor));
+      });
+      factors.appendChild(factorList);
+      factors.appendChild(el("p", "lesson-intro", lesson.factorsLead));
+    }
+
+    if (lesson.quiz && lesson.quiz.length) {
+      var quiz = section("Проверь себя · " + lesson.quiz.length + " вопроса", "lesson-quiz-section");
+      lesson.quiz.forEach(function (question, qIndex) {
+        var card = el("fieldset", "lesson-question");
+        card.appendChild(el("legend", "lesson-question-title", (qIndex + 1) + ". " + question.question));
+        var options = el("div", "lesson-options");
+        var feedback = el("p", "lesson-feedback");
+        feedback.setAttribute("aria-live", "polite");
+        question.options.forEach(function (option, optionIndex) {
+          var button = el("button", "lesson-option", option);
+          button.type = "button";
+          button.addEventListener("click", function () {
+            Array.prototype.forEach.call(options.children, function (choice, index) {
+              choice.classList.toggle("is-correct", index === question.answer && index === optionIndex);
+              choice.classList.toggle("is-wrong", index !== question.answer && index === optionIndex);
+              choice.setAttribute("aria-pressed", String(index === optionIndex));
+            });
+            feedback.className = "lesson-feedback " + (optionIndex === question.answer ? "is-correct" : "is-wrong");
+            feedback.textContent = (optionIndex === question.answer ? "Верно! " : "Попробуй ещё раз. ") + question.explain;
+          });
+          options.appendChild(button);
+        });
+        card.appendChild(options);
+        card.appendChild(feedback);
+        quiz.appendChild(card);
+      });
+      var again = el("button", "lesson-source", "Пройти заново");
+      again.type = "button";
+      again.onclick = function () {
+        quiz.querySelectorAll(".lesson-option").forEach(function (b) { b.className = "lesson-option"; b.setAttribute("aria-pressed", "false"); });
+        quiz.querySelectorAll(".lesson-feedback").forEach(function (p) { p.textContent = ""; });
+        quiz.querySelector(".lesson-option").focus();
+      };
+      quiz.appendChild(again);
+    }
+
+    if (lesson.sources && lesson.sources.length) {
+      var sources = el("div", "lesson-source-row");
+      sources.appendChild(el("span", "lesson-source-label", "Сверить со схемой из учебника"));
+      lesson.sources.forEach(function (source) {
+        var button = el("button", "lesson-source", "Открыть фрагмент схемы ↗");
+        button.type = "button";
+        button.addEventListener("click", function () { openScan(source.src, source.title); });
+        sources.appendChild(button);
+      });
+      host.appendChild(sources);
+    }
+  }
+
+  function selectNote(code) {
+    state.notesQuery = "";
+    state.noteCode = code;
+    $("notesToggle").setAttribute("aria-expanded", "false");
+    renderNotes();
+    saveState();
+    $("noteTitle").focus({ preventScroll: true });
+    $("noteCard").scrollIntoView({ block: "start" });
+  }
   function gotoNote(delta) {
     var idx = ITEMS.findIndex(function (it) { return it.code === state.noteCode; });
     if (idx < 0) idx = 0;
     var next = (idx + delta + ITEMS.length) % ITEMS.length;
-    state.noteCode = ITEMS[next].code;
-    saveState();
-    renderNotes();
-    $("noteCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    selectNote(ITEMS[next].code);
   }
 
   /* ── Статистика ─────────────────────────────────────── */
@@ -572,7 +758,7 @@
     document.querySelectorAll(".tab").forEach(function (b) { b.classList.toggle("active", b.dataset.view === name); });
     var target = $("view-" + name);
     if (target) target.classList.add("active");
-    if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+    if (location.hash !== "#" + name && !(name === "notes" && location.hash.indexOf("#notes/") === 0)) history.replaceState(null, "", "#" + name);
     if (name === "notes") renderNotes();
     if (name === "stats") renderStats();
     if (name === "favorites") renderFavorites();
@@ -615,6 +801,8 @@
   /* ── События ─────────────────────────────────────────── */
   function bind() {
     document.addEventListener("click", function (e) {
+      var noteLink = e.target.closest("[data-note-code]");
+      if (noteLink) { e.preventDefault(); switchView("notes"); selectNote(noteLink.dataset.noteCode); return; }
       var viewBtn = e.target.closest("[data-view]");
       if (viewBtn) {
         e.preventDefault();
@@ -694,8 +882,12 @@
       });
     });
 
+    $("notesToggle").addEventListener("click", function () {
+      this.setAttribute("aria-expanded", String(this.getAttribute("aria-expanded") !== "true"));
+    });
     $("notesSearch").addEventListener("input", function (e) {
       state.notesQuery = e.target.value;
+      $("notesToggle").setAttribute("aria-expanded", String(!!state.notesQuery));
       saveState();
       renderNotes();
     });
@@ -706,11 +898,8 @@
       setTimeout(function () { $("noteSaved").textContent = ""; }, 2000);
     });
     $("personalNote").addEventListener("input", function () {
-      clearTimeout($("personalNote")._t);
-      $("personalNote")._t = setTimeout(function () {
-        state.notes[state.noteCode] = $("personalNote").value;
-        saveState();
-      }, 500);
+      state.notes[state.noteCode] = $("personalNote").value;
+      saveState();
     });
     $("prevNoteBtn").addEventListener("click", function () { gotoNote(-1); });
     $("nextNoteBtn").addEventListener("click", function () { gotoNote(1); });
@@ -757,12 +946,23 @@
 
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && !$("modal").hidden) closeModal();
+      if (e.key === "Tab" && !$("modal").hidden) { e.preventDefault(); $("modal").querySelector("button").focus(); }
     });
 
-    window.addEventListener("hashchange", function () {
-      var name = location.hash.replace("#", "");
-      if ($("view-" + name)) switchView(name);
-    });
+    window.addEventListener("hashchange", route);
+  }
+
+  function route() {
+    var name = location.hash.slice(1);
+    var match = /^notes\/(\d+\.\d+)$/.exec(name);
+    if (match && ITEM_BY_CODE[match[1]]) {
+      state.noteCode = match[1];
+      state.notesQuery = "";
+      $("notesToggle").setAttribute("aria-expanded", "false");
+      name = "notes";
+    }
+    if ($("view-" + name)) switchView(name);
+    if (match && ITEM_BY_CODE[match[1]]) requestAnimationFrame(function () { $("noteCard").scrollIntoView({ block: "start" }); });
   }
 
   function saveOpenAnswer() {
@@ -786,12 +986,7 @@
     renderPractice();
     renderNotes();
     renderStats();
-    var hash = location.hash.replace("#", "");
-    if (hash && $("view-" + hash)) {
-      document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
-      $("view-" + hash).classList.add("active");
-      document.querySelectorAll(".tab").forEach(function (b) { b.classList.toggle("active", b.dataset.view === hash); });
-    }
+    route();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

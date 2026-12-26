@@ -6,7 +6,7 @@
   <meta name="description" content="Личный кабинет для подготовки к ЕГЭ по обществознанию: 75 конспектов по кодификатору ФИПИ-2027 и полные варианты Котовой и Лисковой." />
   <title>ЕГЭ · Обществознание — личный кабинет</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235a8dee'/%3E%3Cpath d='M18 44V26l8-8 12 6 8-6v26' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/styles.css?v=lessons1" />
 </head>
 <body>
   <a class="skip" href="#main">К содержимому</a>
@@ -178,6 +178,10 @@
         <div>
           <h1>Конспекты по кодификатору</h1>
           <p class="muted">75 пунктов ФИПИ-2027: определения, ключевое, ловушки и термины</p>
+          <div class="notes-shortcuts" aria-label="Новые интерактивные разборы">
+            <a class="notes-shortcut notes-shortcut--human" href="#notes/1.1"><span>01</span>Человек: природа и общество <b>↗</b></a>
+            <a class="notes-shortcut notes-shortcut--world" href="#notes/1.2"><span>02</span>Мировоззрение: карта взглядов <b>↗</b></a>
+          </div>
         </div>
         <div class="search-wrap">
           <input type="search" id="notesSearch" class="search" placeholder="Поиск: истина, рынок, семья…" aria-label="Поиск по конспектам" />
@@ -186,14 +190,16 @@
       </div>
 
       <div class="notes-grid">
+        <button type="button" class="btn btn-ghost notes-toggle" id="notesToggle" aria-controls="notesNav" aria-expanded="false">Выбрать тему</button>
         <aside class="card notes-nav" id="notesNav" aria-label="Разделы кодификатора"></aside>
         <article class="card note-card" id="noteCard">
           <div class="note-top">
             <span class="pill pill-pink" id="noteCode">—</span>
             <span class="muted small" id="noteSection"></span>
           </div>
-          <h2 id="noteTitle">—</h2>
+          <h2 id="noteTitle" tabindex="-1">—</h2>
           <p class="note-def" id="noteDef"></p>
+          <div class="lesson-module" id="noteLesson" hidden aria-label="Интерактивный разбор темы"></div>
 
           <h3 class="block-title">Ключевое</h3>
           <ul class="key-list" id="noteKey"></ul>
@@ -281,7 +287,7 @@
 
   <div class="modal" id="modal" hidden>
     <div class="modal-backdrop" data-close="1"></div>
-    <div class="modal-body" role="dialog" aria-modal="true" aria-label="Скан страницы">
+    <div class="modal-body" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-head">
         <span id="modalTitle">Скан страницы</span>
         <button type="button" class="icon-btn" data-close="1" aria-label="Закрыть">✕</button>
@@ -292,7 +298,7 @@
 
   <div class="toast" id="toast" hidden></div>
 
-  <script src="data/codifier/s1.js"></script>
+  <script src="data/codifier/s1.js?v=lessons1"></script>
   <script src="data/codifier/s2.js"></script>
   <script src="data/codifier/s3.js"></script>
   <script src="data/codifier/s4.js"></script>
@@ -327,6 +333,6 @@
   <script src="data/variants/v28.js"></script>
   <script src="data/variants/v29.js"></script>
   <script src="data/variants/v30.js"></script>
-  <script src="assets/app.js"></script>
+  <script src="assets/app.js?v=lessons1"></script>
 </body>
 </html>
