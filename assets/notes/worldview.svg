@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 260" fill="none">
+  <defs>
+    <linearGradient id="ring" x1="112" y1="34" x2="422" y2="234" gradientUnits="userSpaceOnUse"><stop stop-color="#83A8FF"/><stop offset=".52" stop-color="#9885E9"/><stop offset="1" stop-color="#E99ABE"/></linearGradient>
+    <linearGradient id="core" x1="199" y1="81" x2="326" y2="181" gradientUnits="userSpaceOnUse"><stop stop-color="#688FEB"/><stop offset=".57" stop-color="#897DE4"/><stop offset="1" stop-color="#CE83B7"/></linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 95 -95 0 260 130)" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <filter id="shadow" x="184" y="65" width="152" height="145" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".17"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <circle cx="260" cy="130" r="115" fill="url(#glow)"/>
+  <ellipse cx="260" cy="130" rx="188" ry="87" transform="rotate(-22 260 130)" stroke="url(#ring)" stroke-opacity=".5" stroke-width="1.5"/>
+  <ellipse cx="260" cy="130" rx="188" ry="87" transform="rotate(22 260 130)" stroke="url(#ring)" stroke-opacity=".4" stroke-width="1.5"/>
+  <circle cx="260" cy="130" r="62" fill="url(#core)"/>
+  <circle cx="260" cy="130" r="73" stroke="#fff" stroke-opacity=".62" stroke-width="1.5"/>
+  <g filter="url(#shadow)">
+    <circle cx="125" cy="73" r="22" fill="#EEF4FF" stroke="#fff" stroke-width="2"/>
+    <circle cx="392" cy="70" r="19" fill="#F5F0FF" stroke="#fff" stroke-width="2"/>
+    <circle cx="418" cy="170" r="23" fill="#FFF0F6" stroke="#fff" stroke-width="2"/>
+    <circle cx="109" cy="182" r="18" fill="#F0F6FF" stroke="#fff" stroke-width="2"/>
+    <circle cx="261" cy="34" r="13" fill="#fff" stroke="#D9D4F4" stroke-width="2"/>
+  </g>
+  <g stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-linecap="round">
+    <path d="M114 68c6-9 17-9 23 0M121 76c4-5 10-5 14 0M126 82h4"/>
+    <path d="M382 70h20M386 64c4-5 12-5 16 0M387 76c4 4 12 4 16 0"/>
+    <path d="M409 170h18m-9-9v18m-7-12 14 8m0-8-14 8"/>
+    <path d="M103 184c4-8 10-12 16-12 6 0 10 3 13 8m-26 11h29"/>
+  </g>
+  <g fill="#fff" font-family="Segoe UI,Arial,sans-serif" text-anchor="middle">
+    <text x="260" y="124" font-size="14" font-weight="700">МОЯ</text>
+    <text x="260" y="145" font-size="18" font-weight="800">карта мира</text>
+    <text x="260" y="165" font-size="10" fill="#F7F5FF">знания · нормы · ценности</text>
+  </g>
+  <g fill="#65708C" font-family="Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle">
+    <text x="123" y="108">ЗНАНИЯ</text><text x="392" y="102">НОРМЫ</text>
+    <text x="420" y="205">ПРИНЦИПЫ</text><text x="109" y="218">ИДЕАЛЫ</text>
+  </g>
+</svg>

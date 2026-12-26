@@ -495,11 +495,21 @@
     if (!lesson) return;
 
     var hero = el("div", "lesson-hero" + (lesson.map ? " lesson-world" : ""));
+    if (lesson.art) {
+      var art = el("img", "lesson-art");
+      art.src = lesson.art;
+      art.alt = "";
+      art.setAttribute("aria-hidden", "true");
+      hero.appendChild(art);
+    }
     hero.appendChild(el("h3", "lesson-badge", lesson.badge));
     hero.appendChild(el("p", "lesson-lead", lesson.lead || ""));
     var jump = el("button", "lesson-jump", "К самопроверке ↓");
     jump.type = "button";
-    jump.onclick = function () { host.querySelector(".lesson-option").focus(); };
+    jump.onclick = function () {
+      host.querySelector(".lesson-option").focus({preventScroll:true});
+      host.querySelector(".lesson-quiz-section").scrollIntoView({block:"start"});
+    };
     hero.appendChild(jump);
     host.appendChild(hero);
 
@@ -513,17 +523,6 @@
       if (!rows || !rows.length) return;
       var wrap = section(title, cls || "");
       if (intro) wrap.appendChild(el("p", "lesson-intro", intro));
-      if (cls === "lesson-concepts") {
-        var trail = el("div", "lesson-trail");
-        rows.forEach(function (row, index) {
-          var stop = el("div", "lesson-trail-stop");
-          stop.appendChild(el("span", "lesson-trail-number", String(index + 1).padStart(2, "0")));
-          stop.appendChild(el("strong", null, row.title));
-          trail.appendChild(stop);
-          if (index < rows.length - 1) trail.appendChild(el("span", "lesson-trail-arrow", "→"));
-        });
-        wrap.appendChild(trail);
-      }
       var grid = el("div", "lesson-details-grid");
       rows.forEach(function (row, index) {
         var card = el("details", "lesson-detail");
@@ -570,7 +569,7 @@
     }
 
     detailsGrid(lesson.modelsTitle, lesson.models, "lesson-models");
-    detailsGrid(lesson.conceptsTitle, lesson.concepts, "lesson-concepts");
+    detailsGrid(lesson.conceptsTitle, lesson.concepts, "lesson-concepts", "Это не этапы взросления. Открой карточки и посмотри, как три понятия описывают одну и ту же Машу.");
     detailsGrid(lesson.socialTitle, lesson.social, "lesson-social", lesson.socialLead);
     detailsGrid(lesson.contrastTitle, lesson.contrasts, "lesson-contrasts");
 
@@ -662,7 +661,7 @@
     renderNotes();
     saveState();
     $("noteTitle").focus({ preventScroll: true });
-    $("noteCard").scrollIntoView({ block: "start" });
+    $("noteCard").scrollIntoView({ block: "start", behavior: "instant" });
   }
   function gotoNote(delta) {
     var idx = ITEMS.findIndex(function (it) { return it.code === state.noteCode; });
@@ -801,8 +800,10 @@
   /* ── События ─────────────────────────────────────────── */
   function bind() {
     document.addEventListener("click", function (e) {
-      var noteLink = e.target.closest("[data-note-code]");
-      if (noteLink) { e.preventDefault(); switchView("notes"); selectNote(noteLink.dataset.noteCode); return; }
+      var noteLink = e.target.closest(".notes-shortcut");
+      if (noteLink && noteLink.hash === location.hash && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        e.preventDefault(); selectNote(noteLink.hash.split("/")[1]); return;
+      }
       var viewBtn = e.target.closest("[data-view]");
       if (viewBtn) {
         e.preventDefault();
