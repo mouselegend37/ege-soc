@@ -4,6 +4,7 @@
 
   var SECTIONS = window.CODIFIER_SECTIONS || [];
   var VARIANTS = (window.VARIANTS || []).slice().sort(function (a, b) { return a.n - b.n; });
+  var LESSONS = window.EGE_LESSONS || {};
 
   var ITEMS = [];
   var ITEM_BY_CODE = {};
@@ -14,6 +15,7 @@
         sectionTitle: sec.title,
         sectionCode: sec.code
       });
+      if (LESSONS[it.code]) full.lesson = Object.assign({ badge: "Разбор на примерах" }, LESSONS[it.code], it.lesson);
       ITEMS.push(full);
       ITEM_BY_CODE[full.code] = full;
     });
@@ -409,8 +411,8 @@
   }
   function itemMatches(it, q) {
     if (!q) return true;
-    var hay = [it.code, it.label, it.title, it.def, (it.key || []).join(" "), (it.traps || []).join(" "), (it.terms || []).map(function (p) { return p.join(" "); }).join(" "), lessonText(it.lesson)].join(" ");
-    return norm(hay).indexOf(q) >= 0;
+    if (!it.searchText) it.searchText = norm([it.code, it.label, it.title, it.def, lessonText(it.key), lessonText(it.traps), lessonText(it.terms), lessonText(it.lesson)].join(" "));
+    return it.searchText.indexOf(q) >= 0;
   }
 
   function renderNotes() {
@@ -489,12 +491,14 @@
 
   function renderLesson(it) {
     var host = $("noteLesson");
+    if (host.dataset.code === it.code) return;
+    host.dataset.code = it.code;
     var lesson = it.lesson;
     host.innerHTML = "";
     host.hidden = !lesson;
     if (!lesson) return;
 
-    var hero = el("div", "lesson-hero" + (lesson.map ? " lesson-world" : ""));
+    var hero = el("div", "lesson-hero" + (lesson.map ? " lesson-world" : "") + (lesson.art ? "" : " lesson-no-art"));
     if (lesson.art) {
       var art = el("img", "lesson-art");
       art.src = lesson.art;
@@ -510,7 +514,7 @@
       host.querySelector(".lesson-option").focus({preventScroll:true});
       host.querySelector(".lesson-quiz-section").scrollIntoView({block:"start"});
     };
-    hero.appendChild(jump);
+    if ((lesson.quiz || []).length) hero.appendChild(jump);
     host.appendChild(hero);
 
     function section(title, cls) {
@@ -554,7 +558,7 @@
       examples.appendChild(el("strong", null, "Сравни на примере"));
       var pair = el("div", "lesson-pair");
       pair.setAttribute("aria-live", "polite");
-      lesson.examples.forEach(function (row, i) {
+      (lesson.examples || []).forEach(function (row, i) {
         var b = el("button", "lesson-example", row[0]);
         b.type = "button";
         b.setAttribute("aria-pressed", "false");
@@ -565,7 +569,7 @@
         examples.appendChild(b);
         if (!i) b.click();
       });
-      compare.append(examples, pair);
+      if ((lesson.examples || []).length) compare.append(examples, pair);
     }
 
     detailsGrid(lesson.modelsTitle, lesson.models, "lesson-models");
@@ -604,6 +608,11 @@
       factors.appendChild(factorList);
       factors.appendChild(el("p", "lesson-intro", lesson.factorsLead));
     }
+
+    if (lesson.chart) renderLessonChart(section(lesson.chart.title, "lesson-chart"), lesson.chart);
+    (lesson.blocks || []).forEach(function (block) {
+      detailsGrid(block.title, block.cards.map(function (row) { return { title: row[0], text: row[1] }; }), "lesson-extra");
+    });
 
     if (lesson.quiz && lesson.quiz.length) {
       var quiz = section("Проверь себя · " + lesson.quiz.length + " вопроса", "lesson-quiz-section");
@@ -652,6 +661,52 @@
       });
       host.appendChild(sources);
     }
+  }
+
+  function renderLessonChart(host, chart) {
+    host.appendChild(el("p", "lesson-intro", "Учебный график: числа условные. Выбери сценарий."));
+    var controls = el("div", "lesson-examples");
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 360 222");
+    svg.setAttribute("role", "img");
+    var caption = el("figcaption", "lesson-chart-caption");
+    caption.setAttribute("aria-live", "polite");
+    var box = el("figure", "lesson-chart-box");
+    function shape(tag, attrs, text) {
+      var node = document.createElementNS(svg.namespaceURI, tag);
+      Object.keys(attrs).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+      if (text) node.textContent = text;
+      svg.appendChild(node);
+    }
+    function draw(view) {
+      svg.replaceChildren();
+      svg.setAttribute("aria-label", chart.title + ": " + view.label);
+      for (var y = 55; y < 175; y += 38) shape("path", { d:"M44 " + y + "H331", class:"lesson-chart-grid" });
+      shape("path", { d:"M44 28V188H331 M40 33L44 28L48 33 M326 184L331 188L326 192", class:"lesson-chart-axis" });
+      shape("text", { x:44, y:19 }, chart.y);
+      shape("text", { x:331, y:210, "text-anchor":"end" }, chart.x);
+      view.lines.forEach(function (line, i) {
+        shape("path", { d:line[0], class:"lesson-chart-line line-" + i });
+        if (line[1]) shape("text", { x:line[2], y:line[3], class:"lesson-chart-label line-" + i }, line[1]);
+      });
+      var p = view.point;
+      shape("path", { d:"M44 " + p[1] + "H" + p[0] + "V188", class:"lesson-chart-guide" });
+      shape("circle", { cx:p[0], cy:p[1], r:6, class:"lesson-chart-point" });
+      caption.textContent = view.text;
+    }
+    chart.views.forEach(function (view, i) {
+      var button = el("button", "lesson-example", view.label);
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(i === 0));
+      button.onclick = function () {
+        controls.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === button)); });
+        draw(view);
+      };
+      controls.appendChild(button);
+    });
+    draw(chart.views[0]);
+    box.append(svg, caption);
+    host.append(controls, box);
   }
 
   function selectNote(code) {
