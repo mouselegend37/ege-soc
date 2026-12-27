@@ -547,7 +547,7 @@ a { color: inherit; text-decoration: none; }
   .two-col { grid-template-columns: 1fr; }
   .stat-cards { grid-template-columns: repeat(2, 1fr); }
   .notes-nav { max-height: 45vh; }
-  .note-card,.note-card h2 { scroll-margin-top:116px; }
+  .note-card,.note-card h2 { scroll-margin-top:124px; }
 }
 @media (max-width: 760px) {
   .top-inner { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
