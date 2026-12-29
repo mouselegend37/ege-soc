@@ -26,6 +26,8 @@
     (v.part1 || []).forEach(function (t) { t.variant = v.n; t.part = 1; t.qid = "v" + v.n + "-" + t.num; TASKS.push(t); });
     (v.part2 || []).forEach(function (t) { t.variant = v.n; t.part = 2; t.qid = "v" + v.n + "-" + t.num; TASKS.push(t); });
   });
+  var EXPLAIN = window.EXPLAIN || {};
+  var CHARTS = window.CHARTS || {};
   var TASK_BY_ID = {};
   TASKS.forEach(function (t) { TASK_BY_ID[t.qid] = t; });
 
@@ -74,6 +76,11 @@
   }
 
   var state = loadState();
+  /* ключи могли уточниться: пересчитываем верность сохранённых ответов */
+  Object.keys(state.answers).forEach(function (qid) {
+    var t = TASK_BY_ID[qid], a = state.answers[qid];
+    if (t && a) a.correct = isRight(t, normalizeAnswer(a.given, t.ordered));
+  });
   var saveTimer = null;
   function saveState(now) {
     if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
@@ -115,6 +122,12 @@
     return VARIANTS[0];
   }
 
+  /* у спорных заданий засчитываем и ответ сборника, и ответ по содержанию */
+  function doubtOf(t) { var i = EXPLAIN[t.qid]; return i && i.doubt; }
+  function isRight(t, given) {
+    var d = doubtOf(t);
+    return given === normalizeAnswer(t.answer, t.ordered) || (!!d && given === normalizeAnswer(d.alt, t.ordered));
+  }
   function normalizeAnswer(value, ordered) {
     var digits = String(value || "").replace(/\D+/g, "");
     if (!digits) return "";
@@ -147,6 +160,7 @@
     return { list: list, idx: idx, task: list[idx] };
   }
 
+  function partTwoList(list) { return !!(list[0] && list[0].part === 2); }
   function isOpenTask(t) { return t && t.part === 2; }
 
   /* ── Обратный отсчёт ─────────────────────────────────── */
@@ -254,6 +268,10 @@
       map.appendChild(b);
     });
 
+    var wrongCount = list.filter(function (t) { return state.answers[t.qid] && !state.answers[t.qid].correct; }).length;
+    $("nextWrongBtn").hidden = !wrongCount || partTwoList(list);
+    $("nextWrongBtn").textContent = "К следующей ошибке, всего " + wrongCount;
+
     var pct = list.length ? Math.round((answered / list.length) * 100) : 0;
     $("progressFill").style.width = pct + "%";
     $("progressPill").textContent = pct + "%";
@@ -314,41 +332,253 @@
     renderSide();
   }
 
+  /* Миниатюра графика, диаграммы или таблицы из задания */
+  function renderChart(box, t) {
+    var c = CHARTS[t.qid];
+    if (c && box.dataset.qid === t.qid) return;
+    box.dataset.qid = t.qid;
+    box.innerHTML = "";
+    box.hidden = !c;
+    if (!c) return;
+    var kind = { table: "Таблица", supply_demand: "График", pie: "Диаграмма", bar: "Диаграмма", line: "График" }[c.kind] || "Рисунок";
+    var title = kind + " к заданию " + t.num;
+    box.className = "chart chart--" + (c.kind === "supply_demand" ? "graph" : "wide");
+    var b = el("button", "chart-btn");
+    b.type = "button";
+    b.setAttribute("aria-label", "Увеличить: " + title.toLowerCase());
+    var img = document.createElement("img");
+    img.src = c.src;
+    img.width = c.w;
+    img.height = c.h;
+    img.alt = c.alt;
+    b.appendChild(img);
+    b.appendChild(el("span", "chart-zoom", "Увеличить"));
+    b.addEventListener("click", function () { openScan(c.src, title, c.alt); });
+    box.appendChild(b);
+  }
+
+  /* Категории второго столбца в заданиях на соответствие: «1) … 2) …» */
+  function parseCategories(note) {
+    var out = [], re = /(\d)\)\s*([^]*?)(?=[;,.]?\s*\d\)|$)/g, m;
+    while ((m = re.exec(note || ""))) out.push({ n: m[1], text: m[2].replace(/[;,.\s]+$/, "") });
+    return out;
+  }
+
+  var draft = {};   /* черновик ответа до проверки: qid -> строка или массив цифр */
+
+  function letterCount(t) { return (t.items || []).length; }
+  function draftArray(t) {
+    if (!Array.isArray(draft[t.qid])) draft[t.qid] = [];
+    return draft[t.qid];
+  }
+  function draftText(t) {
+    if (!t.ordered) return draft[t.qid] || "";
+    var arr = draftArray(t), s = "";
+    for (var i = 0; i < letterCount(t); i++) s += arr[i] || "_";
+    return s.replace(/_+$/, "");
+  }
+
+  function reasonNode(text) { return el("span", "why", text); }
+
   function renderClosedTask(t) {
+    var prev = state.answers[t.qid];
+    var info = EXPLAIN[t.qid];
+    var why = {};
+    if (info) info.why.forEach(function (w) { why[w[0]] = w[2]; });
+
     $("qText").textContent = t.prompt || "";
+    renderChart($("qChart"), t);
+
+    var cats = t.ordered ? parseCategories(t.note) : [];
     var note = $("qNote");
-    if (t.note) { note.hidden = false; note.textContent = t.note; } else note.hidden = true;
+    note.innerHTML = "";
+    note.hidden = !t.note;
+    if (cats.length > 1) {
+      var head = t.note.slice(0, t.note.indexOf("1)")).replace(/[:\s]+$/, "");
+      if (head) note.appendChild(el("b", "q-note-head", head));
+      cats.forEach(function (c) {
+        var line = el("span", "cat");
+        line.appendChild(el("b", "cat-n", c.n));
+        line.appendChild(el("span", "", c.text));
+        note.appendChild(line);
+      });
+    } else if (t.note) note.textContent = t.note;
+
+    $("qHow").textContent = prev ? "" : t.ordered
+      ? "Для каждой буквы нажми номер из списка."
+      : "Нажимай на варианты, цифры подставятся в ответ сами.";
+    $("qHow").hidden = !!prev;
 
     var box = $("qItems");
     box.innerHTML = "";
-    (t.items || []).forEach(function (line) {
-      box.appendChild(el("div", "stmt", line));
+    (t.items || []).forEach(function (line, i) {
+      box.appendChild(t.ordered ? matchRow(t, line, i, cats, prev, why) : choiceRow(t, line, prev, why));
     });
 
-    var imgWrap = $("qImageWrap");
-    if (t.image) {
-      imgWrap.hidden = false;
-      $("qImageNote").textContent = t.imageNote || "Открыть скан";
-      $("qImageBtn").onclick = function () { openScan(t.image, "Задание " + t.num + " · скан страницы"); };
-    } else imgWrap.hidden = true;
+    var chart = CHARTS[t.qid];
+    var page = (chart && chart.page) || t.image;
+    $("qImageBtn").hidden = !page;
+    $("qImageBtn").onclick = function () { openScan(page, "Задание " + t.num + " · страница сборника"); };
 
-    var prev = state.answers[t.qid];
-    $("answerInput").value = prev ? prev.given : "";
+    var input = $("answerInput");
+    input.value = prev ? prev.given : draftText(t);
+    input.readOnly = !!prev;
+    $("checkBtn").hidden = !!prev;
+    $("retryBtn").hidden = !prev;
+    $("nextBtn").className = "btn " + (prev ? "btn-primary" : "btn-soft");
+
     var fb = $("feedback");
+    fb.hidden = !prev;
+    fb.className = "feedback" + (prev ? (prev.correct ? " ok" : " bad") : "");
     if (prev) {
-      fb.hidden = false;
-      fb.className = "feedback " + (prev.correct ? "ok" : "bad");
-      $("fbTitle").textContent = prev.correct ? "Верно" : "Неверно";
+      $("fbTitle").textContent = prev.correct ? "Верно" : "Неверно, твой ответ " + prev.given;
       $("fbAnswer").textContent = t.answer;
-      $("fbExplain").textContent = t.explain || "";
+      $("fbExplain").textContent = (info && info.idea) || t.explain || "";
+      var doubt = doubtOf(t);
+      $("fbDoubt").hidden = !doubt;
+      if (doubt) {
+        var other = normalizeAnswer(doubt.alt, t.ordered) !== normalizeAnswer(t.answer, t.ordered);
+        $("fbDoubtTitle").textContent = other ? "Спорный ответ: в сборнике " + t.answer + ", по содержанию " + doubt.alt + ". Засчитываются оба." : "В задании есть спорный пункт.";
+        $("fbDoubtText").textContent = doubt.text;
+      }
+    }
+  }
+
+  function choiceRow(t, line, prev, why) {
+    var m = line.match(/^\s*(\d)\)\s*([^]*)$/);
+    var d = m ? m[1] : "";
+    var row = el(prev ? "div" : "button", "stmt choice");
+    row.appendChild(el("span", "stmt-n", d));
+    var body = el("span", "stmt-body");
+    body.appendChild(el("span", "stmt-text", m ? m[2] : line));
+    row.appendChild(body);
+
+    if (!prev) {
+      row.type = "button";
+      var on = draftText(t).indexOf(d) >= 0;
+      row.setAttribute("aria-pressed", on ? "true" : "false");
+      row.addEventListener("click", function () { toggleDigit(t, d); });
+      return row;
+    }
+    var inKey = t.answer.indexOf(d) >= 0, chosen = prev.given.indexOf(d) >= 0;
+    var db = doubtOf(t);
+    if (db && (db.alt.indexOf(d) >= 0) !== inKey) {
+      row.classList.add("is-doubt");
+      body.appendChild(el("span", "verdict", inKey ? "Спорно: в сборнике входит в ответ" : "Спорно: в сборнике не входит в ответ"));
+      if (why[d]) body.appendChild(reasonNode(why[d]));
+      return row;
+    }
+    var st = inKey ? (chosen ? "right" : "missed") : (chosen ? "wrong" : "off");
+    row.classList.add("is-" + st);
+    if (st !== "off") {
+      body.appendChild(el("span", "verdict", { right: "Входит в ответ", missed: "Входит в ответ, ты пропустил", wrong: "Лишний вариант" }[st]));
+    }
+    if (why[d]) body.appendChild(reasonNode(why[d]));
+    return row;
+  }
+
+  function matchRow(t, line, i, cats, prev, why) {
+    var m = line.match(/^\s*([А-ЯЁA-Z])\)\s*([^]*)$/);
+    var letter = m ? m[1] : String(i + 1);
+    var row = el("div", "stmt match");
+    row.appendChild(el("span", "stmt-n", letter));
+    var body = el("span", "stmt-body");
+    body.appendChild(el("span", "stmt-text", m ? m[2] : line));
+    row.appendChild(body);
+
+    if (!prev) {
+      if (cats.length > 1) {
+        var picks = el("span", "picks");
+        picks.setAttribute("role", "group");
+        picks.setAttribute("aria-label", "Ответ для буквы " + letter);
+        cats.forEach(function (c) {
+          var b = el("button", "pick", c.n);
+          b.type = "button";
+          b.title = c.text;
+          b.setAttribute("aria-label", letter + ": " + c.n + ", " + c.text);
+          b.setAttribute("aria-pressed", draftArray(t)[i] === c.n ? "true" : "false");
+          b.addEventListener("click", function () { pickCategory(t, i, c.n); });
+          picks.appendChild(b);
+        });
+        row.appendChild(picks);
+      }
+      return row;
+    }
+    var need = t.answer.charAt(i), got = prev.given.charAt(i);
+    var db = doubtOf(t), alt = db ? db.alt.charAt(i) : need;
+    var ok = need === got || alt === got;
+    row.classList.add(ok ? "is-right" : "is-wrong");
+    var cat = cats.filter(function (c) { return c.n === need; })[0];
+    body.appendChild(el("span", "verdict",
+      (ok ? "Верно: " : "Нужно ") + need + (cat ? ", " + cat.text : "") + (ok ? "" : got ? ". У тебя " + got : ". Пропущено")));
+    if (alt !== need) {
+      row.className = "stmt match is-doubt";
+      body.lastChild.textContent = "Спорно: в сборнике " + need + ", по содержанию " + alt;
+    }
+    if (why[letter]) body.appendChild(reasonNode(why[letter]));
+    return row;
+  }
+
+  function refocus(sel) {
+    var n = $("qItems").querySelectorAll(sel.query)[sel.index];
+    if (n) n.focus({ preventScroll: true });
+  }
+  function toggleDigit(t, d) {
+    var cur = draftText(t);
+    draft[t.qid] = normalizeAnswer(cur.indexOf(d) >= 0 ? cur.replace(d, "") : cur + d, false);
+    var index = Array.prototype.indexOf.call($("qItems").children, document.activeElement);
+    renderClosedTask(t);
+    if (index >= 0) refocus({ query: ".choice", index: index });
+  }
+  function pickCategory(t, i, n) {
+    var arr = draftArray(t);
+    arr[i] = arr[i] === n ? undefined : n;
+    var index = Array.prototype.indexOf.call($("qItems").querySelectorAll(".pick"), document.activeElement);
+    renderClosedTask(t);
+    if (index >= 0) refocus({ query: ".pick", index: index });
+  }
+  function typeAnswer(t, value) {
+    if (t.ordered) {
+      draft[t.qid] = value.replace(/[^\d_]/g, "").slice(0, letterCount(t)).split("").map(function (c) { return c === "_" ? undefined : c; });
+      $("qItems").querySelectorAll(".match").forEach(function (row, i) {
+        row.querySelectorAll(".pick").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.textContent === draft[t.qid][i] ? "true" : "false");
+        });
+      });
     } else {
-      fb.hidden = true;
-      fb.className = "feedback";
+      draft[t.qid] = normalizeAnswer(value, false);
+      $("qItems").querySelectorAll(".choice").forEach(function (row) {
+        row.setAttribute("aria-pressed", draft[t.qid].indexOf(row.firstChild.textContent) >= 0 ? "true" : "false");
+      });
+    }
+  }
+  function retryTask() {
+    var t = currentTask().task;
+    if (!t || isOpenTask(t)) return;
+    delete state.answers[t.qid];
+    delete draft[t.qid];
+    saveState();
+    renderQuestion();
+    var first = $("qItems").querySelector("button");
+    if (first) first.focus({ preventScroll: true });
+  }
+  function goNextWrong() {
+    var cur = currentTask(), n = cur.list.length;
+    for (var i = 1; i <= n; i++) {
+      var k = (cur.idx + i) % n, a = state.answers[cur.list[k].qid];
+      if (a && !a.correct) {
+        state.cursors[currentKey()] = k;
+        saveState();
+        renderQuestion();
+        $("questionCard").scrollIntoView({ block: "start" });
+        return;
+      }
     }
   }
 
   function renderOpenTask(t) {
     $("openPrompt").textContent = t.prompt || "";
+    renderChart($("openChart"), t);
     var model = $("openModel");
     model.open = false;
     model.hidden = !t.model;
@@ -385,9 +615,14 @@
     var t = cur.task;
     if (!t) return;
     var given = normalizeAnswer($("answerInput").value, t.ordered);
-    if (!given) { toast("Введи хотя бы одну цифру"); return; }
+    if (state.answers[t.qid]) return;
+    if (!given) { toast(t.ordered ? "Выбери номер для каждой буквы" : "Выбери хотя бы один вариант"); return; }
+    if (t.ordered && (given.length !== letterCount(t) || /_/.test($("answerInput").value))) {
+      toast("Заполни все буквы: нужно " + letterCount(t) + " " + plural(letterCount(t), "цифра", "цифры", "цифр"));
+      return;
+    }
     var expected = normalizeAnswer(t.answer, t.ordered);
-    var correct = given === expected;
+    var correct = isRight(t, given);
 
     state.answers[t.qid] = { given: given, correct: correct };
 
@@ -402,16 +637,20 @@
     });
     state.history = state.history.slice(0, 200);
 
+    delete draft[t.qid];
     saveState(true);
     renderQuestion();
     saveState();
+    $("feedback").focus({ preventScroll: true });
+    var top = $("feedback").getBoundingClientRect().top;
+    if (top < 80 || top > window.innerHeight * 0.6) $("feedback").scrollIntoView({ block: "center" });
   }
 
   /* ── Модалка ─────────────────────────────────────────── */
-  function openScan(src, title) {
+  function openScan(src, title, alt) {
     openScan.trigger = document.activeElement;
     $("modalTitle").textContent = title || "Скан страницы";
-    $("modalImage").alt = $("modalTitle").textContent;
+    $("modalImage").alt = alt || $("modalTitle").textContent;
     $("modalImage").src = src;
     $("modal").hidden = false;
     $("modal").querySelector("button").focus();
@@ -912,6 +1151,12 @@
     });
 
     $("answerForm").addEventListener("submit", submitAnswer);
+    $("answerInput").addEventListener("input", function (e) {
+      var t = currentTask().task;
+      if (t && !isOpenTask(t) && !state.answers[t.qid]) typeAnswer(t, e.target.value);
+    });
+    $("retryBtn").addEventListener("click", retryTask);
+    $("nextWrongBtn").addEventListener("click", goNextWrong);
     $("nextBtn").addEventListener("click", function () {
       var list = currentList();
       if (!list.length) return;

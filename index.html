@@ -6,7 +6,7 @@
   <meta name="description" content="Личный кабинет для подготовки к ЕГЭ по обществознанию: 75 конспектов по кодификатору ФИПИ-2027 и полные варианты Котовой и Лисковой." />
   <title>ЕГЭ · Обществознание — личный кабинет</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235a8dee'/%3E%3Cpath d='M18 44V26l8-8 12 6 8-6v26' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/styles.css?v=set2" />
+  <link rel="stylesheet" href="assets/styles.css?v=explain1" />
 </head>
 <body>
   <a class="skip" href="#main">К содержимому</a>
@@ -98,34 +98,38 @@
 
           <div id="qTextWrap">
             <p class="q-text" id="qText"></p>
+            <figure class="chart" id="qChart" hidden></figure>
+            <p class="q-how" id="qHow"></p>
+
+            <div class="feedback" id="feedback" role="status" tabindex="-1" hidden>
+              <div class="feedback-head">
+                <span class="feedback-title" id="fbTitle"></span>
+                <span class="feedback-answer"><small>Правильный ответ</small><b id="fbAnswer"></b></span>
+              </div>
+              <p id="fbExplain"></p>
+              <div class="doubt-note" id="fbDoubt" hidden>
+                <b id="fbDoubtTitle"></b>
+                <span id="fbDoubtText"></span>
+              </div>
+            </div>
+
             <div class="q-note" id="qNote" hidden></div>
             <div class="q-items" id="qItems"></div>
 
-            <div class="q-image" id="qImageWrap" hidden>
-              <button type="button" class="scan-btn" id="qImageBtn">
-                <span>Открыть скан страницы</span>
-                <small id="qImageNote"></small>
-              </button>
-            </div>
-
             <form class="answer-row" id="answerForm" autocomplete="off">
-              <input class="answer-input" id="answerInput" type="text" inputmode="numeric" placeholder="Цифры, например 135" aria-label="Ответ цифрами" />
-              <button class="btn btn-primary" type="submit">Проверить</button>
+              <input class="answer-input" id="answerInput" type="text" inputmode="numeric" placeholder="Ответ цифрами" aria-label="Ответ цифрами" />
+              <button class="btn btn-primary" type="submit" id="checkBtn">Проверить</button>
+              <button class="btn btn-ghost" type="button" id="retryBtn" hidden>Решить ещё раз</button>
               <button class="btn btn-ghost" type="button" id="prevBtn" aria-label="Предыдущее задание">←</button>
               <button class="btn btn-soft" type="button" id="nextBtn">Следующее →</button>
             </form>
 
-            <div class="feedback" id="feedback" hidden>
-              <div class="feedback-head">
-                <span class="feedback-title" id="fbTitle"></span>
-                <span class="feedback-answer" id="fbAnswer"></span>
-              </div>
-              <p id="fbExplain"></p>
-            </div>
+            <button type="button" class="link-btn scan-link" id="qImageBtn" hidden>Открыть всю страницу сборника</button>
           </div>
 
           <div id="openWrap" hidden>
             <p class="q-text" id="openPrompt"></p>
+            <figure class="chart" id="openChart" hidden></figure>
             <div class="open-hint" id="openHint"></div>
             <label class="lbl" for="openAnswer">Мой ответ</label>
             <textarea class="open-area" id="openAnswer" placeholder="Запиши ответ так, как писал бы в бланке № 2…"></textarea>
@@ -163,6 +167,7 @@
             <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
             <p class="muted small" id="progressText">0 из 0</p>
             <div class="qmap" id="qmap"></div>
+            <button type="button" class="btn btn-ghost wide" id="nextWrongBtn" hidden>К следующей ошибке</button>
           </section>
 
           <section class="card side-card">
@@ -310,77 +315,80 @@
   <script src="data/codifier/s3.js"></script>
   <script src="data/codifier/s4.js"></script>
   <script src="data/codifier/s5.js"></script>
-  <script src="data/variants/v1.js"></script>
-  <script src="data/variants/v2.js"></script>
-  <script src="data/variants/v3.js"></script>
-  <script src="data/variants/v4.js"></script>
-  <script src="data/variants/v5.js"></script>
-  <script src="data/variants/v6.js"></script>
-  <script src="data/variants/v7.js"></script>
-  <script src="data/variants/v8.js"></script>
-  <script src="data/variants/v9.js"></script>
-  <script src="data/variants/v10.js"></script>
-  <script src="data/variants/v11.js"></script>
-  <script src="data/variants/v12.js"></script>
-  <script src="data/variants/v13.js"></script>
-  <script src="data/variants/v14.js"></script>
-  <script src="data/variants/v15.js"></script>
-  <script src="data/variants/v16.js"></script>
-  <script src="data/variants/v17.js"></script>
-  <script src="data/variants/v18.js"></script>
-  <script src="data/variants/v19.js"></script>
-  <script src="data/variants/v20.js"></script>
-  <script src="data/variants/v21.js"></script>
-  <script src="data/variants/v22.js"></script>
-  <script src="data/variants/v23.js"></script>
-  <script src="data/variants/v24.js"></script>
-  <script src="data/variants/v25.js"></script>
-  <script src="data/variants/v26.js"></script>
-  <script src="data/variants/v27.js"></script>
-  <script src="data/variants/v28.js"></script>
-  <script src="data/variants/v29.js"></script>
-  <script src="data/variants/v30.js"></script>
-  <script src="data/variants/v31.js"></script>
-  <script src="data/variants/v32.js"></script>
-  <script src="data/variants/v33.js"></script>
-  <script src="data/variants/v34.js"></script>
-  <script src="data/variants/v35.js"></script>
-  <script src="data/variants/v36.js"></script>
-  <script src="data/variants/v37.js"></script>
-  <script src="data/variants/v38.js"></script>
-  <script src="data/variants/v39.js"></script>
-  <script src="data/variants/v40.js"></script>
-  <script src="data/variants/v41.js"></script>
-  <script src="data/variants/v42.js"></script>
-  <script src="data/variants/v43.js"></script>
-  <script src="data/variants/v44.js"></script>
-  <script src="data/variants/v45.js"></script>
-  <script src="data/variants/v46.js"></script>
-  <script src="data/variants/v47.js"></script>
-  <script src="data/variants/v48.js"></script>
-  <script src="data/variants/v49.js"></script>
-  <script src="data/variants/v50.js"></script>
-  <script src="data/variants/v51.js"></script>
-  <script src="data/variants/v52.js"></script>
-  <script src="data/variants/v53.js"></script>
-  <script src="data/variants/v54.js"></script>
-  <script src="data/variants/v55.js"></script>
-  <script src="data/variants/v56.js"></script>
-  <script src="data/variants/v57.js"></script>
-  <script src="data/variants/v58.js"></script>
-  <script src="data/variants/v59.js"></script>
-  <script src="data/variants/v60.js"></script>
-  <script src="data/variants/v61.js"></script>
-  <script src="data/variants/v62.js"></script>
-  <script src="data/variants/v63.js"></script>
-  <script src="data/variants/v64.js"></script>
-  <script src="data/variants/v65.js"></script>
-  <script src="data/variants/v66.js"></script>
-  <script src="data/variants/v67.js"></script>
-  <script src="data/variants/v68.js"></script>
-  <script src="data/variants/v69.js"></script>
-  <script src="data/variants/v70.js"></script>
+  <script src="data/variants/v1.js?v=explain1"></script>
+  <script src="data/variants/v2.js?v=explain1"></script>
+  <script src="data/variants/v3.js?v=explain1"></script>
+  <script src="data/variants/v4.js?v=explain1"></script>
+  <script src="data/variants/v5.js?v=explain1"></script>
+  <script src="data/variants/v6.js?v=explain1"></script>
+  <script src="data/variants/v7.js?v=explain1"></script>
+  <script src="data/variants/v8.js?v=explain1"></script>
+  <script src="data/variants/v9.js?v=explain1"></script>
+  <script src="data/variants/v10.js?v=explain1"></script>
+  <script src="data/variants/v11.js?v=explain1"></script>
+  <script src="data/variants/v12.js?v=explain1"></script>
+  <script src="data/variants/v13.js?v=explain1"></script>
+  <script src="data/variants/v14.js?v=explain1"></script>
+  <script src="data/variants/v15.js?v=explain1"></script>
+  <script src="data/variants/v16.js?v=explain1"></script>
+  <script src="data/variants/v17.js?v=explain1"></script>
+  <script src="data/variants/v18.js?v=explain1"></script>
+  <script src="data/variants/v19.js?v=explain1"></script>
+  <script src="data/variants/v20.js?v=explain1"></script>
+  <script src="data/variants/v21.js?v=explain1"></script>
+  <script src="data/variants/v22.js?v=explain1"></script>
+  <script src="data/variants/v23.js?v=explain1"></script>
+  <script src="data/variants/v24.js?v=explain1"></script>
+  <script src="data/variants/v25.js?v=explain1"></script>
+  <script src="data/variants/v26.js?v=explain1"></script>
+  <script src="data/variants/v27.js?v=explain1"></script>
+  <script src="data/variants/v28.js?v=explain1"></script>
+  <script src="data/variants/v29.js?v=explain1"></script>
+  <script src="data/variants/v30.js?v=explain1"></script>
+  <script src="data/variants/v31.js?v=explain1"></script>
+  <script src="data/variants/v32.js?v=explain1"></script>
+  <script src="data/variants/v33.js?v=explain1"></script>
+  <script src="data/variants/v34.js?v=explain1"></script>
+  <script src="data/variants/v35.js?v=explain1"></script>
+  <script src="data/variants/v36.js?v=explain1"></script>
+  <script src="data/variants/v37.js?v=explain1"></script>
+  <script src="data/variants/v38.js?v=explain1"></script>
+  <script src="data/variants/v39.js?v=explain1"></script>
+  <script src="data/variants/v40.js?v=explain1"></script>
+  <script src="data/variants/v41.js?v=explain1"></script>
+  <script src="data/variants/v42.js?v=explain1"></script>
+  <script src="data/variants/v43.js?v=explain1"></script>
+  <script src="data/variants/v44.js?v=explain1"></script>
+  <script src="data/variants/v45.js?v=explain1"></script>
+  <script src="data/variants/v46.js?v=explain1"></script>
+  <script src="data/variants/v47.js?v=explain1"></script>
+  <script src="data/variants/v48.js?v=explain1"></script>
+  <script src="data/variants/v49.js?v=explain1"></script>
+  <script src="data/variants/v50.js?v=explain1"></script>
+  <script src="data/variants/v51.js?v=explain1"></script>
+  <script src="data/variants/v52.js?v=explain1"></script>
+  <script src="data/variants/v53.js?v=explain1"></script>
+  <script src="data/variants/v54.js?v=explain1"></script>
+  <script src="data/variants/v55.js?v=explain1"></script>
+  <script src="data/variants/v56.js?v=explain1"></script>
+  <script src="data/variants/v57.js?v=explain1"></script>
+  <script src="data/variants/v58.js?v=explain1"></script>
+  <script src="data/variants/v59.js?v=explain1"></script>
+  <script src="data/variants/v60.js?v=explain1"></script>
+  <script src="data/variants/v61.js?v=explain1"></script>
+  <script src="data/variants/v62.js?v=explain1"></script>
+  <script src="data/variants/v63.js?v=explain1"></script>
+  <script src="data/variants/v64.js?v=explain1"></script>
+  <script src="data/variants/v65.js?v=explain1"></script>
+  <script src="data/variants/v66.js?v=explain1"></script>
+  <script src="data/variants/v67.js?v=explain1"></script>
+  <script src="data/variants/v68.js?v=explain1"></script>
+  <script src="data/variants/v69.js?v=explain1"></script>
+  <script src="data/variants/v70.js?v=explain1"></script>
   <script src="data/lessons/catalog.js?v=lessons3"></script>
-  <script src="assets/app.js?v=set2"></script>
+  <script src="data/explain/set1.js?v=explain1"></script>
+  <script src="data/explain/set2.js?v=explain1"></script>
+  <script src="data/explain/charts.js?v=explain1"></script>
+  <script src="assets/app.js?v=explain1"></script>
 </body>
 </html>
