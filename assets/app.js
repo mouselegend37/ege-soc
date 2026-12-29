@@ -184,8 +184,27 @@
     sel.value = state.block;
 
     var row = $("variantRow");
+    var rowScroll = row.scrollLeft;
     row.innerHTML = "";
+    var curSet = variantByN(state.variant).set || 1;
+    var sets = $("setRow");
+    sets.hidden = state.mode !== "variant";
+    sets.innerHTML = "";
+    [[1, "Котова, Лискова · 30"], [2, "Новый сборник · 40"]].forEach(function (s) {
+      var sb = el("button", "seg-btn" + (s[0] === curSet ? " active" : ""), s[1]);
+      sb.type = "button";
+      sb.addEventListener("click", function () {
+        if (s[0] === curSet) return;
+        var first = VARIANTS.filter(function (v) { return (v.set || 1) === s[0]; })[0];
+        if (!first) return;
+        state.variant = first.n;
+        saveState();
+        renderPractice();
+      });
+      sets.appendChild(sb);
+    });
     VARIANTS.forEach(function (v) {
+      if ((v.set || 1) !== curSet) return;
       var total = (v.part1 || []).length + (v.part2 || []).length;
       var done = 0;
       (v.part1 || []).forEach(function (t) { if (state.answers[t.qid]) done++; });
@@ -203,6 +222,7 @@
       });
       row.appendChild(b);
     });
+    row.scrollLeft = rowScroll;
   }
 
   /* ── Карта заданий ───────────────────────────────────── */
@@ -328,6 +348,12 @@
   }
 
   function renderOpenTask(t) {
+    $("openPrompt").textContent = t.prompt || "";
+    var model = $("openModel");
+    model.open = false;
+    model.hidden = !t.model;
+    $("openModelText").textContent = t.model || "";
+
     var hint = $("openHint");
     var list = (t.hint || []).map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("");
     hint.innerHTML = "<b>Что должно быть в ответе</b>" + (list ? "<ul>" + list + "</ul>" : "");
@@ -344,7 +370,7 @@
     var scans = $("openScans");
     scans.innerHTML = "";
     (t.scan || []).forEach(function (src) {
-      var m = src.match(/p(\d+)\.jpg/);
+      var m = src.match(/p(\d+)\.(?:jpg|png)/);
       var b = el("button", "scan-thumb", m ? "Скан стр. " + m[1] : "Скан");
       b.type = "button";
       b.addEventListener("click", function () { openScan(src, "Задание " + t.num + " · скан страницы"); });

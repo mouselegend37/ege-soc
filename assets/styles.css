@@ -616,3 +616,10 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Второй сборник вариантов и эталонные ответы */
+.set-row { margin-top: 12px; }
+.set-row[hidden] { display: none; }
+.model-answer { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.model-answer summary { cursor: pointer; font-weight: 700; }
+#openModelText { white-space: pre-line; margin-top: 10px; line-height: 1.55; }
